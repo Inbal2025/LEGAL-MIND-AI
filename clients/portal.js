@@ -9,11 +9,22 @@
     maxDevices: 2
   };
   var params = new URLSearchParams(location.search);
-  var MOCK = params.has('mock') || !window.supabase;
+  var MOCK = params.has('mock');
+  // the Supabase library did not load (network, blocked CDN, or a failed integrity check):
+  // show a clear error instead of silently falling back to demo data (29.11)
+  var LOADFAIL = !MOCK && !window.supabase;
   var EMPTY = params.get('mock') === 'empty';   // ?mock=empty: a member whose area has no content or requests yet
 
   var sb = null;
-  if (!MOCK) {
+  function showLoadFail() {
+    if (document.getElementById('lm-loadfail')) return;
+    var d = document.createElement('div'); d.id = 'lm-loadfail'; d.setAttribute('role', 'alert'); d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#14243A;color:#F5F8F8;padding:16px 20px;font:600 16px/1.5 Heebo,Arial,sans-serif;text-align:center;border-bottom:3px solid #1FA89E';
+    d.textContent = 'לא הצלחנו לטעון את האזור האישי. בדקו את החיבור לאינטרנט ורעננו את הדף. אם זה חוזר, כתבו לנו: info@legalmind.co.il';
+    document.body.appendChild(d);
+  }
+  if (LOADFAIL) { if (document.body) showLoadFail(); else document.addEventListener('DOMContentLoaded', showLoadFail); }
+  if (!MOCK && !LOADFAIL) {
     sb = window.supabase.createClient(CFG.url, CFG.key, {
       auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
@@ -121,6 +132,7 @@
   // gate a protected page: session + allowlisted member + device check (protections 1, 5, 6, 9)
   async function requireMember() {
     if (MOCK) return MOCKDATA.profile;
+    if (LOADFAIL) { showLoadFail(); return null; }
     var s = await sb.auth.getSession();
     if (!s.data.session) {
       // came from an email link that did not work: old/used/expired link, or opened in another browser
