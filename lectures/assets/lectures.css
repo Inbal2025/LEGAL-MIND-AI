@@ -157,3 +157,11 @@
   .lmlec-media figcaption{font-size:14.5px}
   .lmlec-mic{inset-inline-start:auto;inset-inline-end:6px;top:-56px;width:44px}
 }
+/* enlarge reel */
+.reel-exp{left:auto;right:7px}
+.reelbox{padding:0;border:0;background:transparent;overflow:visible;max-width:none;width:auto}
+.reelbox::backdrop{background:rgba(5,15,22,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.reelbox video{display:block;height:min(86vh,860px);width:auto;max-width:92vw;aspect-ratio:9/16;border-radius:18px;background:#000;box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(150,224,214,.35)}
+.reelbox .lecbox-x{top:-8px;left:-56px}
+@media (max-width:640px){.reelbox .lecbox-x{left:auto;right:0;top:-54px}.reelbox video{height:auto;width:88vw}}
+.reelbox{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content}

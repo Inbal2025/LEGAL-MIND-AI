@@ -91,4 +91,34 @@
       zone.addEventListener('mouseleave', function () { r.style.transform = ''; v.style.transform = ''; });
     });
   }
+
+  /* enlarge the reel: big player with sound (button or click on the video) */
+  (function () {
+    var boxes = document.querySelectorAll('.reel-box'); if (!boxes.length) return;
+    var d = document.createElement('dialog'); d.className = 'reelbox'; d.setAttribute('aria-label', 'הרצאה של עו״ד אסף אברמזון בלשכת עורכי הדין');
+    d.innerHTML = '<button class="lecbox-x" type="button" aria-label="סגירת הסרטון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>'
+      + '<video controls playsinline preload="none" controlsList="nodownload noremoteplayback" disablePictureInPicture><source src="/lectures/assets/asaf-reel.webm" type="video/webm"><source src="/lectures/assets/asaf-reel.mp4" type="video/mp4"></video>';
+    document.body.appendChild(d);
+    var big = d.querySelector('video'), small = null, opener = null;
+    big.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    function open(box, btn) {
+      small = box.querySelector('video'); opener = btn || null;
+      if (small && !small.paused) small.pause();
+      if (!d.showModal) { big.play(); return; }
+      d.showModal(); big.currentTime = 0; big.muted = false; var p = big.play(); if (p && p.catch) p.catch(function () {});
+    }
+    function close() { if (d.open) d.close(); }
+    d.addEventListener('close', function () { big.pause(); if (opener) opener.focus(); });
+    d.addEventListener('click', function (e) { if (e.target === d) close(); });
+    d.querySelector('.lecbox-x').addEventListener('click', close);
+    boxes.forEach(function (box) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'reel-ctl reel-exp'; b.setAttribute('aria-label', 'הגדלת הסרטון עם קול');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/></svg>';
+      box.appendChild(b);
+      b.addEventListener('click', function () { open(box, b); });
+      var v = box.querySelector('video'); if (v) { v.style.cursor = 'zoom-in'; v.addEventListener('click', function () { open(box, b); }); }
+      /* sound and big play open the large player (with sound) instead of playing in the small frame */
+      ['.reel-mute', '.reel-big'].forEach(function (sel) { var x = box.querySelector(sel); if (x) x.addEventListener('click', function (e) { e.stopImmediatePropagation(); open(box, b); }, true); });
+    });
+  })();
 })();
