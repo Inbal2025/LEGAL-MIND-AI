@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem("lm-theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הסרה מעדכוני הסרטונים | LEGAL MIND</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/clients/portal.css?v=20261124a">
+<style>
+.narrow{max-width:640px}
+.box{padding:clamp(28px,4vw,44px);margin-top:clamp(24px,4vw,48px);text-align:right}
+.box h1{font-size:clamp(26px,3vw,34px);font-weight:400;line-height:1.3;margin:0 0 12px}
+.box p{font-size:17px;line-height:1.7;margin:0 0 10px;color:var(--body)}
+</style>
+</head>
+<body dir="rtl">
+<header class="top"></header>
+<main class="wrap narrow">
+  <section class="card box" aria-live="polite">
+    <h1 id="h">רגע אחד...</h1>
+    <p id="p">מעדכנים את ההעדפות שלכם.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="/clients/portal.js?v=20261129a"></script>
+<script>
+(async function () {
+  // one-click unsubscribe from "new video" e-mails (link in every e-mail). No login needed: the token is random per member.
+  LM.header(null, 'unsub');
+  var $ = function (id) { return document.getElementById(id); };
+  var t = new URLSearchParams(location.search).get('t') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(t)) { $('h').textContent = 'הקישור לא תקין'; $('p').textContent = 'נסו ללחוץ שוב על הקישור שבמייל. אם זה חוזר, כתבו לנו: info@legalmind.co.il'; return; }
+  if (LM.MOCK || !LM.sb) { $('h').textContent = 'תצוגת דוגמה'; $('p').textContent = 'כאן מוסרים מעדכוני הסרטונים.'; return; }
+  var r = await LM.rpc('portal_unsubscribe', { p_token: t });
+  if (r.error) { $('h').textContent = 'לא הצלחנו לעדכן'; $('p').textContent = 'נסו שוב בעוד כמה דקות. אם זה חוזר, כתבו לנו: info@legalmind.co.il'; return; }
+  $('h').textContent = 'הוסרתם מעדכוני הסרטונים';
+  $('p').textContent = (r.data ? r.data + ', ' : '') + 'לא נשלח לכם יותר מייל כשעולה סרטון חדש. הגישה לאזור האישי לא משתנה, וכל הסרטונים ממשיכים לחכות לכם שם. לחידוש העדכונים כתבו לנו: info@legalmind.co.il';
+})();
+</script>
+</body>
+</html>
