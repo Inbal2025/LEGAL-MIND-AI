@@ -129,6 +129,7 @@ tr.hide{display:none}
     }
   };
   var T = LM.TICKET, ifilter = 'active', icur = null;
+  var S_HINT = 'צירוף מסמכים לתשובה: עד 10 קבצים, עד 10MB כל אחד';
   async function tcall(action, payload) {
     payload = payload || {};
     if (!LM.MOCK) { var r = await LM.fn('tickets-admin', Object.assign({ action: action }, payload)); return r.data || {}; }
@@ -138,7 +139,7 @@ tr.hide{display:none}
     var t = rows.find(function (x) { return x.ref === payload.ref; });
     if (!t) return {};
     if (action === 'get') { t.unread = false; return Object.assign({}, t, { email: 'dana@example.com', category_label: t.category, assignee: (MT.staff.find(function (s) { return s.name === t.assignee; }) || {}).id || '', messages: MT.threads[t.ref] || [], staff: MT.staff }); }
-    if (action === 'reply') { (MT.threads[t.ref] = MT.threads[t.ref] || []).push({ id: Date.now(), author_type: 'staff', author_name: me.full_name, body: payload.body, internal: payload.internal, created_at: new Date().toISOString() }); if (!payload.internal) t.status = payload.status || 'waiting_client'; t.updated_at = new Date().toISOString(); return { ok: true }; }
+    if (action === 'reply') { (MT.threads[t.ref] = MT.threads[t.ref] || []).push({ id: Date.now(), author_type: 'staff', author_name: me.full_name, body: payload.body, internal: payload.internal, created_at: new Date().toISOString(), files: (payload.attachments || []).map(function (a) { return { name: a.name }; }) }); if (!payload.internal) t.status = payload.status || 'waiting_client'; t.updated_at = new Date().toISOString(); return { ok: true }; }
     if (action === 'set_status') { t.status = payload.status; if (payload.status === 'closed') (MT.threads[t.ref] = MT.threads[t.ref] || []).push({ author_type: 'system', body: 'הפנייה נסגרה על ידי ' + me.full_name + '.', created_at: new Date().toISOString() }); return { ok: true }; }
     if (action === 'assign') { t.assignee = (MT.staff.find(function (s) { return s.id === payload.assignee; }) || {}).name || ''; if (t.status === 'open' && t.assignee) t.status = 'in_progress'; return { ok: true }; }
     return {};
@@ -177,6 +178,7 @@ tr.hide{display:none}
       + '<div class="thread">' + msgs + '</div>'
       + '<form class="composer" id="sf"><div class="mode" role="group" aria-label="סוג הודעה"><button type="button" aria-pressed="true" data-m="reply">תשובה ללקוח</button><button type="button" class="note" aria-pressed="false" data-m="note">הערה פנימית</button></div>'
       + '<textarea id="sb" placeholder="כתבו תשובה ללקוח..." aria-label="תשובה"></textarea>'
+      + '<label class="filebtn" style="margin:2px 0 6px"><input type="file" id="sfile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.zip">' + LM.ICONS.clip + '<span id="sfn">' + S_HINT + '</span></label>'
       + '<div class="ctl" style="justify-content:space-between"><label class="muted" style="font-size:14px" id="afterL">אחרי השליחה: <select id="after"><option value="waiting_client">ממתינה ללקוח</option><option value="in_progress">נשארת בטיפול</option><option value="closed">נסגרת</option></select></label><button class="btn btn-gold" id="ss">שליחה</button></div><p class="msg" id="smsg" role="status"></p></form>';
     var mode = 'reply';
     box.querySelector('.mode').addEventListener('click', function (e) {
@@ -185,10 +187,19 @@ tr.hide{display:none}
       $('sb').placeholder = mode === 'note' ? 'הערה לצוות בלבד. הלקוח לא יראה אותה.' : 'כתבו תשובה ללקוח...';
       $('afterL').style.visibility = mode === 'note' ? 'hidden' : 'visible'; $('ss').textContent = mode === 'note' ? 'שמירת הערה' : 'שליחה';
     });
+    $('sfile').addEventListener('change', function () {
+      var n = this.files.length; $('sfn').textContent = !n ? S_HINT : n > 10 ? 'אפשר לצרף עד 10 מסמכים. בחרתם ' + n + '.' : n === 1 ? this.files[0].name : n + ' מסמכים: ' + [].map.call(this.files, function (f) { return f.name; }).join(', ');
+    });
     $('sf').addEventListener('submit', async function (e) {
       e.preventDefault(); var body = $('sb').value.trim(); if (!body) return;
-      $('ss').disabled = true;
-      var r = await tcall('reply', { ref: ref, body: body, internal: mode === 'note', status: $('after').value });
+      $('ss').disabled = true; $('smsg').className = 'msg'; $('smsg').textContent = 'שולחים...';
+      var files = [].slice.call($('sfile').files || []), atts = [];
+      try {
+        if (files.length > 10) throw new Error('אפשר לצרף עד 10 מסמכים בכל הודעה');
+        for (var k = 0; k < files.length; k++) { if (files[k].size > 10 * 1024 * 1024) throw new Error('הקובץ ' + files[k].name + ' גדול מ-10MB'); }
+        for (var j = 0; j < files.length; j++) atts.push(await LM.upload('tickets-admin', files[j]));
+      } catch (err) { $('ss').disabled = false; $('smsg').className = 'msg err'; $('smsg').textContent = err.message + '.'; return; }
+      var r = await tcall('reply', { ref: ref, body: body, internal: mode === 'note', status: $('after').value, attachments: atts });
       if (!r.ok) { $('ss').disabled = false; $('smsg').className = 'msg err'; $('smsg').textContent = 'השליחה לא הצליחה.'; return; }
       await refreshCounts(); await drawInboxList(); drawTicket(ref);
     });
