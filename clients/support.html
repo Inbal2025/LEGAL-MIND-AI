@@ -60,6 +60,7 @@
 .empty-state{padding:clamp(24px,4vw,48px) 4px;max-width:520px}
 .empty-state h2{margin-bottom:10px}
 .empty-state p{margin:0;color:var(--body)}
+.atts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.atts .att{margin:0}
 </style>
 </head>
 <body dir="rtl">
@@ -78,6 +79,21 @@
 (async function () {
   var $ = function (id) { return document.getElementById(id); }, E = LM.esc, T = LM.TICKET;
   var me = await LM.requireMember(); if (!me) return;
+  // up to 5 documents per message, 10MB each (01.12.2026)
+  var MAX_FILES = 5, FILE_HINT = 'צירוף מסמכים: עד 5 קבצים, עד 10MB כל אחד';
+  function fileLabel(list, empty) { var n = list ? list.length : 0; if (!n) return empty; if (n > MAX_FILES) return 'אפשר לצרף עד ' + MAX_FILES + ' מסמכים. בחרתם ' + n + '.'; return n === 1 ? list[0].name : n + ' מסמכים: ' + [].map.call(list, function (f) { return f.name; }).join(', '); }
+  async function uploadAll(list) {
+    var files = [].slice.call(list || []);
+    if (files.length > MAX_FILES) throw new Error('אפשר לצרף עד ' + MAX_FILES + ' מסמכים בכל הודעה');
+    for (var k = 0; k < files.length; k++) if (files[k].size > 10 * 1024 * 1024) throw new Error('הקובץ ' + files[k].name + ' גדול מ-10MB');
+    var out = []; for (var j = 0; j < files.length; j++) out.push(await LM.upload('tickets', files[j]));
+    return out;
+  }
+  function fileButtons(m) {
+    var files = (m.files && m.files.length) ? m.files : (m.has_file ? [{ name: m.attachment_name }] : []);
+    if (!files.length) return '';
+    return '<div class="atts">' + files.map(function (f, i) { return '<button class="att" type="button" data-file="' + E(m.id) + '" data-i="' + i + '">' + LM.ICONS.clip + E(f.name || 'קובץ מצורף') + '</button>'; }).join('') + '</div>';
+  }
   if (LM.MOCK) $('demo').classList.remove('hide');
   LM.header(me, 'support');
   $('back').href = LM.link('/clients/home.html'); $('secIco').innerHTML = LM.ICONS.chat;
@@ -113,24 +129,24 @@
       + '<div class="field"><label>במה מדובר?</label><div class="cats" role="radiogroup">' + cats + '</div></div>'
       + '<div class="field"><label for="sub">נושא</label><input id="sub" name="subject" dir="rtl" maxlength="160" required placeholder="למשל: הקונקטור של נבו לא מופיע אצל אחת העובדות"></div>'
       + '<div class="field"><label for="body">מה קורה?</label><textarea id="body" name="body" maxlength="8000" required placeholder="ספרו לנו מה ניסיתם, מה קרה, ומה הייתם רוצים שיקרה."></textarea></div>'
-      + '<label class="filebtn"><input type="file" id="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.zip">' + LM.ICONS.clip + '<span id="fileName">צירוף קובץ, עד 10MB</span></label>'
+      + '<label class="filebtn"><input type="file" id="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.zip">' + LM.ICONS.clip + '<span id="fileName">' + FILE_HINT + '</span></label>'
       + '<div class="sendrow"><button class="btn btn-gold" id="send">שליחת הפנייה</button><span class="promise"><span class="dot"></span>נחזור אליכם תוך יום עסקים אחד.</span></div>'
       + '<p class="msg" id="msg" role="status"></p></form>';
-    $('file').addEventListener('change', function () { $('fileName').textContent = this.files[0] ? this.files[0].name : 'צירוף קובץ, עד 10MB'; });
+    $('file').addEventListener('change', function () { $('fileName').textContent = fileLabel(this.files, FILE_HINT); });
     $('f').addEventListener('submit', async function (e) {
       e.preventDefault();
       var subject = $('sub').value.trim(), body = $('body').value.trim(), category = (new FormData(this)).get('category');
       if (subject.length < 2 || body.length < 2) { $('msg').className = 'msg err'; $('msg').textContent = 'חסר נושא או תיאור קצר.'; return; }
       $('send').disabled = true; $('msg').className = 'msg'; $('msg').textContent = 'שולחים...';
       try {
-        var att = await LM.upload('tickets', $('file').files[0]);
+        var atts = await uploadAll($('file').files);
         var ref;
         if (LM.MOCK) {
           ref = 'LM-1005';
           LM.MOCKDATA.tickets.unshift({ ref: ref, subject: subject, category: category, status: 'open', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), unread: false });
-          mockThreads[ref] = [{ id: 99, author_type: 'client', author_name: me.full_name, body: body, created_at: new Date().toISOString(), attachment_name: att.name, has_file: !!att.name }];
+          mockThreads[ref] = [{ id: 99, author_type: 'client', author_name: me.full_name, body: body, created_at: new Date().toISOString(), files: atts.map(function (a) { return { name: a.name }; }) }];
         } else {
-          var r = await LM.fn('tickets', { action: 'create', category: category, subject: subject, body: body, attachment_path: att.path, attachment_name: att.name });
+          var r = await LM.fn('tickets', { action: 'create', category: category, subject: subject, body: body, attachments: atts });
           if (r.error || !r.data || !r.data.ok) throw new Error((r.data && r.data.error) || 'השליחה לא הצליחה');
           ref = r.data.ref;
         }
@@ -163,25 +179,25 @@
       if (m.author_type === 'system') return '<div class="sys">' + E(m.body) + ' · ' + E(LM.when(m.created_at)) + '</div>';
       var mine = m.author_type === 'client';
       return '<div class="bub ' + (mine ? 'client' : 'staff') + '"><div class="meta"><b>' + E(m.author_name || (mine ? me.full_name : 'LEGAL MIND')) + '</b>' + (mine ? '' : '<span>LEGAL MIND</span>') + '<span>' + E(LM.when(m.created_at)) + '</span></div>' + E(m.body)
-        + (m.has_file ? '<div><button class="att" type="button" data-file="' + E(m.id) + '">' + LM.ICONS.clip + E(m.attachment_name || 'קובץ מצורף') + '</button></div>' : '') + '</div>';
+        + fileButtons(m) + '</div>';
     }).join('');
     var closed = t.status === 'closed';
     var composer = (closed && !t.can_reopen)
       ? '<div class="note">הפנייה נסגרה לפני יותר מ-14 יום. אם יש משהו חדש, נשמח לקבל <a href="#new">פנייה חדשה</a>.</div>'
       : '<form class="composer" id="rf">' + (closed ? '<div class="note" style="margin:0">הפנייה סגורה. אם משהו עדיין לא מסתדר, כתבו כאן והיא תיפתח מחדש.</div>' : '')
         + '<textarea id="rb" maxlength="8000" placeholder="כתבו תשובה..." aria-label="תשובה"></textarea>'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><label class="filebtn"><input type="file" id="rfile" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.zip"><span id="rfn">צירוף קובץ</span></label>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><label class="filebtn"><input type="file" id="rfile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.zip"><span id="rfn">צירוף מסמכים (עד 5)</span></label>'
         + '<span style="display:flex;gap:10px;flex-wrap:wrap">' + (closed ? '' : '<button class="btn btn-ghost" type="button" id="resolve">העניין הסתדר, אפשר לסגור</button>') + '<button class="btn btn-gold" id="rs">' + (closed ? 'שליחה ופתיחה מחדש' : 'שליחה') + '</button></span></div><p class="msg" id="rmsg" role="status"></p></form>';
     $('main').innerHTML = '<a class="thhead-back" href="#new">' + LM.ICONS.back + 'לפנייה חדשה</a><div class="th-head"><div><h2>' + E(t.subject) + '</h2><div class="sub"><span dir="ltr">' + E(ref) + '</span>' + chip(t.status) + '<span>' + E(T.categories[t.category] || '') + '</span></div></div></div>'
       + '<div class="thread">' + msgs + '</div>' + composer;
     $('main').querySelectorAll('[data-file]').forEach(function (b) {
       b.addEventListener('click', async function () {
         if (LM.MOCK) { alert('בתצוגת הדוגמה אין קובץ אמיתי.'); return; }
-        var r = await LM.fn('tickets', { action: 'file_url', message_id: Number(b.getAttribute('data-file')) });
+        var r = await LM.fn('tickets', { action: 'file_url', message_id: Number(b.getAttribute('data-file')), i: Number(b.getAttribute('data-i') || 0) });
         if (r.data && r.data.url) location.href = r.data.url;
       });
     });
-    if ($('rfile')) $('rfile').addEventListener('change', function () { $('rfn').textContent = this.files[0] ? this.files[0].name : 'צירוף קובץ'; });
+    if ($('rfile')) $('rfile').addEventListener('change', function () { $('rfn').textContent = fileLabel(this.files, 'צירוף מסמכים (עד 5)'); });
     if ($('resolve')) $('resolve').addEventListener('click', async function () {
       if (LM.MOCK) { var x = tickets.find(function (z) { return z.ref === ref; }); x.status = 'closed'; x.updated_at = new Date().toISOString(); (mockThreads[ref] = mockThreads[ref] || []).push({ author_type: 'system', body: me.full_name + ' סימנו שהפנייה נפתרה.', created_at: new Date().toISOString() }); }
       else await LM.rpc('portal_ticket_resolve', { p_ref: ref });
@@ -192,13 +208,13 @@
       var body = $('rb').value.trim(); if (!body) return;
       $('rs').disabled = true; $('rmsg').className = 'msg'; $('rmsg').textContent = 'שולחים...';
       try {
-        var att = await LM.upload('tickets', $('rfile').files[0]);
+        var atts = await uploadAll($('rfile').files);
         if (LM.MOCK) {
           var x = tickets.find(function (z) { return z.ref === ref; }); if (x.status === 'closed') (mockThreads[ref] = mockThreads[ref] || []).push({ author_type: 'system', body: 'הפנייה נפתחה מחדש.', created_at: new Date().toISOString() });
           x.status = 'open'; x.updated_at = new Date().toISOString();
-          (mockThreads[ref] = mockThreads[ref] || []).push({ id: Date.now(), author_type: 'client', author_name: me.full_name, body: body, created_at: new Date().toISOString(), attachment_name: att.name, has_file: !!att.name });
+          (mockThreads[ref] = mockThreads[ref] || []).push({ id: Date.now(), author_type: 'client', author_name: me.full_name, body: body, created_at: new Date().toISOString(), files: atts.map(function (a) { return { name: a.name }; }) });
         } else {
-          var r = await LM.fn('tickets', { action: 'reply', ref: ref, body: body, attachment_path: att.path, attachment_name: att.name });
+          var r = await LM.fn('tickets', { action: 'reply', ref: ref, body: body, attachments: atts });
           if (r.data && r.data.error === 'reopen_expired') throw new Error('הפנייה נסגרה לפני יותר מ-14 יום. פתחו פנייה חדשה');
           if (r.error || !r.data || !r.data.ok) throw new Error('השליחה לא הצליחה');
         }

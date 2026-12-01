@@ -69,6 +69,7 @@ tr.hide{display:none}
 .mode button[aria-pressed="true"]{background:var(--ivory);color:var(--on-ivory)}
 .mode button.note[aria-pressed="true"]{background:rgba(var(--gold-rgb),.18);color:var(--gold)}
 @media (max-width:980px){.inbox{grid-template-columns:1fr}}
+.atts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.atts .att{margin:0}
 </style>
 </head>
 <body dir="rtl">
@@ -167,7 +168,7 @@ tr.hide{display:none}
       if (m.author_type === 'system') return '<div class="sys">' + E(m.body) + ' · ' + E(LM.when(m.created_at)) + '</div>';
       var cls = m.author_type === 'client' ? 'client' : (m.internal ? 'internal' : 'staff');
       return '<div class="bub ' + cls + '"><div class="meta"><b>' + E(m.author_name) + '</b>' + (m.internal ? '<span>הערה פנימית, הלקוח לא רואה</span>' : '') + '<span>' + E(LM.when(m.created_at)) + '</span></div>' + E(m.body)
-        + (m.has_file ? '<div><button class="att" type="button" data-file="' + E(m.id) + '">' + LM.ICONS.clip + E(m.attachment_name || 'קובץ מצורף') + '</button></div>' : '') + '</div>';
+        + (function () { var fl = (m.files && m.files.length) ? m.files : (m.has_file ? [{ name: m.attachment_name }] : []); return fl.length ? '<div class="atts">' + fl.map(function (f, i) { return '<button class="att" type="button" data-file="' + E(m.id) + '" data-i="' + i + '">' + LM.ICONS.clip + E(f.name || 'קובץ מצורף') + '</button>'; }).join('') + '</div>' : ''; })() + '</div>';
     }).join('');
     var staffOpts = '<option value="">ללא שיוך</option>' + (t.staff || []).map(function (s) { return '<option value="' + E(s.id) + '"' + (s.id === t.assignee ? ' selected' : '') + '>' + E(s.name) + '</option>'; }).join('');
     var stOpts = Object.keys(T.staffStatus).map(function (k) { return '<option value="' + k + '"' + (k === t.status ? ' selected' : '') + '>' + E(T.staffStatus[k]) + '</option>'; }).join('');
@@ -197,7 +198,7 @@ tr.hide{display:none}
     box.querySelectorAll('[data-file]').forEach(function (b) {
       b.addEventListener('click', async function () {
         if (LM.MOCK) { alert('בתצוגת הדוגמה אין קובץ אמיתי.'); return; }
-        var r = await tcall('file_url', { message_id: Number(b.getAttribute('data-file')) }); if (r.url) location.href = r.url;
+        var r = await tcall('file_url', { message_id: Number(b.getAttribute('data-file')), i: Number(b.getAttribute('data-i') || 0) }); if (r.url) location.href = r.url;
       });
     });
     drawInboxList();
