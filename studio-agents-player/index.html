@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/brand/favicon-32.png">
+<title>סוכנים ב-Google Workspace Studio · נגן פרקים · Legal Mind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E2A2C;--teal:#25A99C;--teal2:#1A8A7E;--mint:#E6EFEC;--mint2:#F4F7F5;--line:#CFE3DE;--muted:#5B7774}
+*{box-sizing:border-box}
+html{overflow-x:hidden;overflow-x:clip}
+html,body{margin:0;background:linear-gradient(160deg,#F4F7F5 0%,#E6EFEC 55%,#D9E8E4 100%);height:100vh;overflow:hidden;font-family:Heebo,Arial,sans-serif;color:var(--ink)}
+body{display:flex;flex-direction:column}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 20px;box-shadow:0 6px 24px rgba(14,42,44,.25);flex:none}
+header i{width:6px;height:22px;border-radius:4px;background:var(--teal);display:block}
+header h1{font-size:18px;margin:0;font-weight:700}
+header span{margin-inline-start:auto;font-size:14px;color:#A8D9D5}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 16px 12px;width:100%;max-width:1600px;margin:0 auto}
+.top{display:flex;align-items:stretch;gap:6px;flex:none}
+.vw{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.vw .stage{width:min(100%, calc((100vh - 150px) * 16 / 9))}
+aside{display:none!important}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(14,42,44,.25),0 0 0 2px rgba(37,169,156,.35);aspect-ratio:16/9}
+.stage video,.stage #yt{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,31,34,.62);backdrop-filter:blur(6px);z-index:5}
+.overlay.on{display:flex}
+.card{background:#fff;border-radius:22px;padding:clamp(14px,3.2vw,34px) clamp(16px,3.6vw,40px);max-width:620px;width:88%;max-height:94%;overflow:auto;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.card .k{font-size:17px;font-weight:700;color:var(--teal2);letter-spacing:.5px}
+.card h2{font-size:30px;margin:8px 0 6px;font-weight:800}
+.card p{font-size:18px;color:var(--muted);margin:6px 0 24px}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+button{font-family:inherit;font-size:19px;font-weight:700;border-radius:14px;padding:13px 26px;cursor:pointer;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px)}
+.go{background:var(--teal);color:#fff;box-shadow:0 10px 24px rgba(37,169,156,.35)}
+.rest{background:#fff;color:var(--ink);border-color:var(--line)}
+.breath{width:120px;height:120px;border-radius:50%;margin:6px auto 18px;background:radial-gradient(circle,rgba(37,169,156,.55) 0%,rgba(37,169,156,.15) 60%,rgba(37,169,156,0) 72%);animation:br 5s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.75)}50%{transform:scale(1.1)}}
+.timer{font-size:22px;font-weight:700;color:var(--teal2);direction:ltr;margin-bottom:18px}
+aside{background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(18,58,58,.10);border:1.5px solid var(--line);overflow:hidden;align-self:start;position:sticky;top:18px}
+aside h3{margin:0;padding:16px 20px;font-size:18px;border-bottom:1.5px solid var(--line);display:flex;justify-content:space-between}
+aside h3 small{font-weight:500;color:var(--muted)}
+ol{list-style:none;margin:0;padding:8px;max-height:calc(100vh - 170px);overflow:auto}
+li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;position:relative}
+li:hover{background:var(--mint2)}
+li .n{width:34px;height:34px;border-radius:17px;background:var(--mint);color:var(--teal2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;font-size:15px}
+li .t{flex:1;min-width:0}
+li .t b{display:block;font-size:16px;font-weight:700}
+li .t span{font-size:13px;color:var(--muted)}
+li .bar{position:absolute;inset-inline:58px 12px;bottom:4px;height:3px;border-radius:2px;background:transparent}
+li .bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:2px}
+li.done .n{background:var(--teal);color:#fff}
+li.cur{background:#E1F3F0}
+li.cur .n{background:var(--ink);color:#fff}
+.hint{font-size:14px;color:var(--muted);padding:10px 4px}
+.strip{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;direction:rtl}
+.strip .c{position:relative;height:32px;border-radius:9px;background:#fff;border:1.5px solid var(--line);cursor:pointer;overflow:hidden;min-width:0;transition:box-shadow .2s,transform .12s}
+.strip .c:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(14,42,44,.15)}
+.strip .c i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:rgba(37,169,156,.28)}
+.strip .c b{position:relative;display:block;font-size:12.5px;font-weight:700;padding:0 6px;line-height:30px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.strip .c.done{background:#DDF1ED;border-color:#9FD5CC}.strip .c.done b{color:var(--teal2)}
+.strip .c.cur{border-color:var(--teal);box-shadow:0 0 0 2px rgba(37,169,156,.35),0 0 18px rgba(37,169,156,.55)}.strip .c.cur b{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.top button{font-size:13px;padding:0 12px;height:32px;border-radius:9px;background:#fff;color:var(--ink);border:1.5px solid var(--line);white-space:nowrap}
+#now{color:#A8D9D5}
+header img{height:26px;display:block}
+.foot{flex:none;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted);padding:0 8px}
+.foot a{color:inherit}
+
+@media (max-width:760px){html,body{height:auto;overflow-y:auto;overflow-x:clip}main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.top{flex-wrap:wrap}.strip{order:3;flex-basis:100%;grid-template-columns:repeat(5,minmax(0,1fr))}.strip .c b{font-size:11px}.vw .stage{width:100%}header span{display:none}}
+@media (max-width:1100px){.card h2{font-size:22px}.card p{font-size:15px;margin-bottom:14px}.breath{width:64px;height:64px;margin:2px auto 8px}.timer{margin-bottom:8px;font-size:18px}button{font-size:16px;padding:10px 18px}}
+</style>
+</head>
+<body>
+<header><a href="https://www.legalmind.co.il/" aria-label="Legal Mind"><img src="/brand/legalmind-logo-light.webp" alt="Legal Mind"></a><i></i><h1>סוכנים ב-Google Workspace Studio</h1><span id="now"></span></header>
+<main>
+  <div class="top"><button id="bprev">→ פרק קודם</button><div class="strip" id="strip"></div><button id="bnext">פרק הבא ←</button></div>
+  <div class="vw">
+    <div class="stage" id="stage">
+      <div class="overlay" id="ov"><div class="card" id="card"></div></div>
+    </div>
+  </div>
+  <div class="foot">מה שאתם רואים כאן, אנחנו מטמיעים בפועל: <bdi>Legal Mind</bdi> היא חברה להטמעת בינה מלאכותית במשרדי עורכי דין, בהובלת עו"ד אסף אברמזון ועו"ד רועי נימצוביץ'.<br><!-- lm-legal --><span class="lm-legal">© 2026 <bdi dir="ltr">A.R LEGAL MIND LTD</bdi> · ח.פ. 517351888 · רח' היצירה 33, רמת גן · <a href="https://www.legalmind.co.il/privacy.html">מדיניות פרטיות</a></span></div>
+  <aside><h3>פרקי הסרטון <small id="tot"></small></h3><ol id="list"></ol></aside>
+</main>
+<script>
+// chapters: start (s), pause at the end (s), name. Times match the final film.
+const CH = [
+  {n:1, name:'מתחילים: מה צריך, ואיך נכנסים', sub:'פתיחה ושלב 1', short:'מתחילים', s:0.00, end:564.41},
+  {n:2, name:'בונים סוכן ראשון', sub:'שלבים 2-3', short:'סוכן ראשון', s:565.70, end:1034.33},
+  {n:3, name:'זיהוי מסמכים וטבלת Excel', sub:'שלבים 4-5', short:'זיהוי מסמכים ו-Excel', s:1035.60, end:1493.09},
+  {n:4, name:'דוח שבועי, ניהול ואבטחה', sub:'שלבים 6-8', short:'דוח, ניהול ואבטחה', s:1494.39, end:2044.08},
+  {n:5, name:'Word, Excel והתקנת התוסף', sub:'שלבים 9-10 וסיכום', short:'Word, Excel והתקנה', s:2045.38, end:1e9}
+];
+// The film plays from YouTube (unlisted), controlled through the embed's postMessage API (no external script, fits the site CSP).
+const YOUTUBE_ID = 'hsFwUmWaDXI';
+const $ = s => document.querySelector(s), list = $('#list'), ov = $('#ov'), card = $('#card');
+const fmt = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+let P;   // player adapter: time(), seek(t), play(), pause(), dur()
+let paused = -1, done = new Set(), breakT0 = 0, breakTimer = null, cur = 0;
+function title(c){ return '‏פרק ' + c.n + ':‏ ' + c.name + '‏'; }
+function build(){
+  list.innerHTML = '';
+  CH.forEach((c, i) => {
+    const li = document.createElement('li'); const len = (i + 1 < CH.length ? CH[i + 1].s : (P.dur() || c.s + 70)) - c.s;
+    li.innerHTML = `<div class="n">${c.n}</div><div class="t"><b>פרק ${c.n} · ${c.name}</b><span>${c.sub || ''}${c.sub ? ' · ' : ''}${fmt(len)} דק'</span></div><div class="bar"><i></i></div>`;
+    li.onclick = () => { hide(); P.seek(c.s + 0.01); P.play(); };
+    list.appendChild(li);
+  });
+  const d = P.dur(); if (d) $('#tot').textContent = fmt(d) + ' דק\'';
+  const st = $('#strip'); st.innerHTML = '';
+  CH.forEach((c, i) => {
+    const len = (i + 1 < CH.length ? CH[i + 1].s : (P.dur() || c.s + 70)) - c.s;
+    const el = document.createElement('div'); el.className = 'c'; 
+    el.title = 'פרק ' + c.n + ': ' + c.name + ' · ' + fmt(len) + " דק'";
+    el.innerHTML = `<i></i><b>${c.short || c.name}</b>`; el.onclick = () => go(i); st.appendChild(el);
+  });
+}
+function go(i){ i = Math.max(0, Math.min(CH.length - 1, i)); hide(); paused = -1; P.seek(CH[i].s + 0.01); P.play(); }
+function idxAt(t){ let k = 0; CH.forEach((c, i) => { if (t >= c.s - 0.05) k = i; }); return k; }
+function tick(){
+  const t = P.time(); const k = idxAt(t); cur = k;
+  [...list.children].forEach((li, i) => {
+    li.classList.toggle('cur', i === k); li.classList.toggle('done', done.has(i) && i !== k);
+    const c = CH[i], e = Math.min(c.end, i + 1 < CH.length ? CH[i + 1].s : c.end);
+    li.querySelector('.bar i').style.width = (i === k ? Math.min(100, Math.max(0, (t - c.s) / (e - c.s) * 100)) : done.has(i) ? 100 : 0) + '%';
+  });
+  [...$('#strip').children].forEach((el, i) => {
+    el.classList.toggle('cur', i === k); el.classList.toggle('done', i < k || (done.has(i) && i !== k));
+    const c = CH[i], e = i + 1 < CH.length ? CH[i + 1].s : (P.dur() || c.end);
+    el.querySelector('i').style.width = (i === k ? Math.min(100, Math.max(0, (t - c.s) / (e - c.s) * 100)) : 0) + '%';
+  });
+  $('#now').textContent = 'פרק ' + CH[k].n + ' מתוך ' + CH.length + ': ' + CH[k].name + ' · ' + fmt(t);
+  const c = CH[k];
+  if (t >= c.end && t < c.end + 1.2 && paused !== k && k + 1 < CH.length) { paused = k; done.add(k); P.pause(); P.seek(c.end); show(k); }
+}
+function show(k){
+  const nx = CH[k + 1];
+  card.innerHTML = `<div class="k">סיימתם את פרק ${CH[k].n} מתוך ${CH.length}</div><h2>${CH[k].name}</h2>
+    <p>הפרק הבא: <bdi dir="rtl">${title(nx)}</bdi></p><div class="btns"><button class="go" id="bgo">המשך לפרק הבא</button><button class="rest" id="brest">הפסקה להתרעננות</button></div>`;
+  ov.classList.add('on');
+  $('#bgo').onclick = () => { hide(); P.seek(nx.s + 0.01); P.play(); };
+  $('#brest').onclick = () => rest(k);
+}
+function rest(k){
+  const nx = CH[k + 1]; breakT0 = Date.now();
+  card.innerHTML = `<div class="k">הפסקה להתרעננות</div><div class="breath"></div><div class="timer" id="tm">0:00</div>
+    <p>הסרטון מחכה לכם. כשתחזרו, ממשיכים מ<bdi dir="rtl">${title(nx)}</bdi>.</p><div class="btns"><button class="go" id="bback">חזרתי, המשך לפרק הבא</button></div>`;
+  clearInterval(breakTimer); breakTimer = setInterval(() => { const e = $('#tm'); if (e) e.textContent = fmt((Date.now() - breakT0) / 1000); }, 500);
+  $('#bback').onclick = () => { hide(); P.seek(nx.s + 0.01); P.play(); };
+}
+function hide(){ ov.classList.remove('on'); clearInterval(breakTimer); }
+$('#bprev').onclick = () => go(P.time() - CH[cur].s > 4 ? cur : cur - 1);
+$('#bnext').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => { if (e.code === 'PageDown') { e.preventDefault(); go(cur + 1); } if (e.code === 'PageUp') { e.preventDefault(); go(P.time() - CH[cur].s > 4 ? cur : cur - 1); } });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && ov.classList.contains('on')) { e.preventDefault(); const b = $('#bgo') || $('#bback'); b && b.click(); } });
+function startYouTube(){
+  const f = document.createElement('iframe'); f.id = 'yt'; f.title = 'סוכנים ב-Google Workspace Studio';
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+  f.src = 'https://www.youtube-nocookie.com/embed/' + YOUTUBE_ID + '?enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3&origin=' + encodeURIComponent(location.origin);
+  $('#stage').prepend(f);
+  const st = { t: 0, at: 0, d: 0, ps: -1, pz: 0 }; let ready = false, built = false;
+  const post = o => { try { f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: 'yt', channel: 'widget' }, o)), '*'); } catch (e) {} };
+  const cmd = (func, args) => post({ event: 'command', func, args: args || [] });
+  window.addEventListener('message', e => {
+    if (e.source !== f.contentWindow) return;
+    let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (!m) return;
+    if ((m.event === 'onReady' || m.event === 'initialDelivery' || m.event === 'infoDelivery') && !ready) { ready = true; setInterval(tick, 150); }
+    const i = m.info;
+    if (i && typeof i === 'object') {
+      if (typeof i.currentTime === 'number') { st.t = i.currentTime; st.at = performance.now(); }
+      if (typeof i.playerState === 'number') { st.ps = i.playerState; if (i.playerState === 1 && ov.classList.contains('on') && performance.now() - st.pz > 1500) hide(); }
+      if (i.duration) { st.d = i.duration; if (!built) { built = true; build(); } }
+    }
+  });
+  f.addEventListener('load', () => { let n = 0; const h = setInterval(() => { post({ event: 'listening' }); if (ready || ++n > 40) clearInterval(h); }, 250); });
+  P = {
+    time: () => st.t + (st.ps === 1 ? Math.min(1, (performance.now() - st.at) / 1000) : 0),
+    seek: t => { st.t = t; st.at = performance.now(); if (paused >= 0 && t < CH[paused].end - 0.5) paused = -1; cmd('seekTo', [t, true]); },
+    play: () => { st.at = performance.now(); st.ps = 1; cmd('playVideo'); },
+    pause: () => { st.ps = 2; st.pz = performance.now(); cmd('pauseVideo'); },
+    dur: () => st.d
+  };
+  build();
+}
+startYouTube();
+</script>
+</body>
+</html>
