@@ -204,6 +204,8 @@
   var byId = {}; items.forEach(function (i) { byId[i.id] = i; });
   var D = function (iso) { return iso ? new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   var SEC = LM.SECTIONS, I = LM.ICONS;
+  var CHAPTERS = { 'v-studio-agents': 1 };   // videos that open in a chapter player (clients/players/<id>.html)
+  var OPEN_TOP = { 'v-studio-agents': 1 };   // shown in the top shelf (signed Bunny link) but also given to everyone: no exclusive badge
   function secByHash(h) { return SEC.find(function (s) { return s.hash === h; }); }
 
   // no tabs: either the four section tiles, or one section shown as tiles
@@ -221,7 +223,7 @@
       // prompts that belong to a video (related_item) get a button on its card
       var att = function (i) { var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
       var card = function (i) {
-        return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
+        return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
           + '<img src="/clients/covers/' + encodeURIComponent(i.id) + '.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" onerror="this.remove()"></span>'
           + '<span class="vi"><b>' + E(i.title) + '</b><span>' + E(i.desc) + '</span>' + (i.duration_sec ? '<i><span dir="ltr">' + LM.dur(i.duration_sec) + '</span> דקות</i>' : '') + att(i) + '</span></button>';
       };
@@ -230,7 +232,7 @@
       var DOC = sec.kind === 'booklet';
       var COURSE = 'קורס Cowork';
       var shelves = [
-        { k: 'excl', c: '', h: '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', p: (DOC ? 'מדריכים' : 'סרטונים') + ' שנמצאים רק כאן, באזור האישי.', l: list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }) },
+        { k: 'excl', c: '', h: '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', p: (DOC ? 'מדריכים' : 'סרטונים') + ' שנמצאים רק כאן, באזור האישי.', l: list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); }) },
         { k: 'lm', c: '', h: (DOC ? 'מדריכים' : 'סרטונים') + ' נוספים של LEGAL MIND', n: 'LEGAL MIND', p: DOC ? 'מדריכים פתוחים שפורסמו גם באתר.' : 'הדרכות פתוחות שפורסמו גם באתר ובערוץ היוטיוב.', l: list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; }) },
         { k: 'nevo', c: ' nevo', h: (DOC ? 'מדריכים' : 'סרטונים') + ' - שיתוף פעולה של LEGAL MIND עם NVLOGO', n: 'שיתוף פעולה עם NVLOGO', p: DOC ? 'המדריכים הרשמיים של נבו לחיבור נבו ל-Claude.' : 'הסדרה המשותפת של LEGAL MIND ונבו, לפי הסדר.', l: list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; }) }
       ].filter(function (x) { return x.l.length; });
@@ -375,6 +377,10 @@
     }
     var r = await LM.fn('sign-url', { item_id: it.id, device: LM.deviceId() });
     if (r.error || !r.data || !r.data.url) { VS.innerHTML = '<p class="msg err" style="margin:20% auto 0;max-width:420px;text-align:center">לא הצלחנו לפתוח את הסרטון. נסו שוב, או פתחו פנייה ל-LEGAL MIND.</p>'; return; }
+    if (CHAPTERS[it.id]) {   // video with a chapter player: the player page gets the signed Bunny link and pauses at the end of each chapter
+      VM.classList.add('doc');
+      VS.innerHTML = '<iframe src="/clients/players/' + encodeURIComponent(it.id) + '.html#u=' + encodeURIComponent(r.data.url) + '" allow="autoplay; fullscreen" allowfullscreen title="' + E(it.title) + '"></iframe>';
+    } else
     VS.innerHTML = '<iframe src="' + E(r.data.url) + '" allow="autoplay; fullscreen" allowfullscreen title="' + E(it.title) + '"></iframe><div class="shield" aria-hidden="true"></div>';
     LM.watermark(me, VS);
     $('vmClose').focus();
