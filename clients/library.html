@@ -366,7 +366,7 @@
     $('vmTitle').textContent = it.title; vmSize(false); VM.classList.remove('hide');
     VS.innerHTML = '<p style="color:#cfd8dc;text-align:center;padding-top:20%">טוען את הסרטון...</p>';
     if (it.pub) {   // public video (also on the site and YouTube): no signed link needed
-      VS.innerHTML = /^https:\/\/www\.youtube-nocookie\.com\//.test(it.pub)
+      VS.innerHTML = /^https:\/\/(www\.youtube-nocookie\.com|iframe\.mediadelivery\.net)\//.test(it.pub)
         ? '<iframe src="' + E(it.pub) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="' + E(it.title) + '"></iframe>'
         : '<video src="' + E(it.pub) + '" controls autoplay playsinline controlslist="nodownload" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>';
       $('vmClose').focus();
