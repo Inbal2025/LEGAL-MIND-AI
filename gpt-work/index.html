@@ -422,6 +422,7 @@ function regUrl(){
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
 const stage = document.getElementById('stage');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -474,11 +475,19 @@ if (renderer) {
   const docs = [];
   for (let i = 0; i < N; i++) { const m = new THREE.Mesh(docGeo, matsPlain); m.userData = { a: i / N * Math.PI * 2, done: false, pop: 0 }; orbit.add(m); docs.push(m); }
 
+  /* the gate is the ChatGPT logo itself: plain documents go in, checked documents come out */
   const gate = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 24, 96), new THREE.MeshPhysicalMaterial({ color: 0x3FE0CC, emissive: 0x3FE0CC, emissiveIntensity: 1.4, roughness: .2, metalness: .1, clearcoat: 1 }));
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.012, 12, 96, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: 0x7DF3E3, transparent: true, opacity: .6 }));
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshBasicMaterial({ color: 0x3FE0CC, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }));
-  gate.add(ring, ring2, glass);
+  const svgText = await fetch('assets/chatgpt.svg').catch(() => fetch('assets/chatgpt.svg?r=1')).then(r => r.text());
+  const shapes = []; for (const sp of new SVGLoader().parse(svgText).paths) shapes.push(...SVGLoader.createShapes(sp));
+  const lg = new THREE.ExtrudeGeometry(shapes, { depth: 2.2, bevelEnabled: true, bevelThickness: .45, bevelSize: .25, bevelSegments: 3, curveSegments: 10 });
+  lg.center(); lg.scale(1, -1, 1); lg.computeVertexNormals();
+  const ring = new THREE.Mesh(lg, new THREE.MeshPhysicalMaterial({ color: 0x3FE0CC, emissive: 0x0F8F86, emissiveIntensity: .5, metalness: .4, roughness: .18, clearcoat: 1, clearcoatRoughness: .08 }));
+  ring.scale.setScalar(0.056);
+  const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d'); const gr = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(63,224,204,.75)'); gr.addColorStop(1, 'rgba(63,224,204,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.scale.set(2.2, 2.2, 1); glow.position.z = -0.25;
+  gate.add(glow, ring);
   gate.position.set(R * Math.sin(GATE), 0, R * Math.cos(GATE)); gate.rotation.y = GATE; orbit.add(gate);
   gate.add(new THREE.PointLight(0x3FE0CC, 6, 3));
 
@@ -521,7 +530,7 @@ if (renderer) {
     }
     for (let i = 0; i < SP; i++) if (spLife[i] > 0) { spLife[i] -= dt * 1.4; for (let k = 0; k < 3; k++) { spPos[i * 3 + k] += spVel[i * 3 + k] * dt; spVel[i * 3 + k] *= .96; } if (spLife[i] <= 0) spPos[i * 3 + 1] = -99; }
     spGeo.attributes.position.needsUpdate = true;
-    ring.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * .35; ring2.rotation.z = t * .8;
+    ring.material.emissiveIntensity = .45 + Math.sin(t * 3) * .2; ring.lookAt(cam.position); ring.rotateY(Math.sin(t * .6) * .25); /* the logo always faces the viewer, with a gentle sway */ glow.material.opacity = .75 + Math.sin(t * 3) * .2;
     dust.rotation.y = t * .02;
     cam.position.x += (mx * .9 - cam.position.x) * .04; cam.position.y += ((1.85 - my * .5) - cam.position.y) * .04; cam.lookAt(0, 1.62, 0);
     renderer.render(scene, cam);
