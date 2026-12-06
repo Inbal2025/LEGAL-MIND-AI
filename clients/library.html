@@ -125,6 +125,11 @@
 .vcard .vi .att{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px;padding:8px 14px;border-radius:999px;background:rgba(201,154,62,.14);border:1px solid rgba(201,154,62,.45);color:var(--ink);font-weight:600;font-size:14.5px}
 .vcard .vi .att:hover{background:rgba(201,154,62,.24)}
 .vcard .vi .att svg{width:16px;height:16px;flex:none}
+.vcard .vi .att[data-mats]{cursor:pointer}.vcard .vi .att[data-mats]:hover{background:rgba(201,154,62,.26)}
+.mats-list{display:grid;gap:12px}
+.mats-list .mat{display:grid;gap:4px;padding:16px 18px;text-decoration:none;color:var(--ink);border:1.5px solid rgba(201,154,62,.45);transition:border-color .2s,transform .12s}
+.mats-list .mat:hover{border-color:#C99A3E;transform:translateY(-1px)}
+.mats-list .mat b{font-size:17px}.mats-list .mat span{font-size:15px;color:#4A5A66;line-height:1.5}.mats-list .mat em{font-style:normal;font-weight:700;color:#8A6420;font-size:14.5px}
 .pr-group+.pr-group{margin-top:clamp(28px,3vw,44px)}
 .pr-group>h2{font:400 clamp(21px,1.9vw,25px)/1.3 var(--head);color:var(--ink);margin:0 0 6px}
 .pr-group>p{margin:0 0 clamp(14px,1.6vw,20px);color:var(--muted);font-size:15.5px}
@@ -237,8 +242,8 @@
     var list = items.filter(function (i) { return i.kind === sec.kind; });
     if ((sec.kind === 'video' || sec.kind === 'booklet') && list.length) {
       // prompts that belong to a video (related_item) get a button on its card
-      var MATS = { 'v-studio-agents': 'מצורף: התוסף, חוברת ההדרכה והמשפטים' };
-      var att = function (i) { if (MATS[i.id]) return '<span class="att">' + (I.booklet || '') + MATS[i.id] + '</span>'; var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
+      var MATS = { 'v-studio-agents': 'מצורף: התוסף וחוברת ההדרכה להורדה' };
+      var att = function (i) { if (MATS[i.id]) return '<span class="att" data-mats="' + E(i.id) + '" role="button" tabindex="0">' + (I.booklet || '') + MATS[i.id] + '</span>'; var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
       var card = function (i) {
         return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
           + '<img src="/clients/covers/' + encodeURIComponent(i.id) + '.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" onerror="this.remove()"></span>'
@@ -452,8 +457,25 @@
     clearTimeout(btn._t); btn._t = setTimeout(function () { lbl.textContent = 'העתקה'; btn.classList.remove('done'); }, 2200);
     if (ok) LM.rpc('portal_progress', { p_item: id, p_progress: 1 });
   }
+  // files attached to a video: the pill on its card opens only the downloads, never the video
+  var MATFILES = {
+    'v-studio-agents': [
+      { t: 'התוסף Word ו-Excel', d: 'הקישור לכלי ב-Google. מעתיקים אותו לחשבון של המשרד לפי שלב 2 בחוברת.', href: 'https://script.google.com/d/1CUZ1p4xt4En6y9jTh57gvx7mPLuNCXThtabAAO7zeNKtjvsq4QTtxnTo/edit?usp=sharing', ext: true },
+      { t: 'חוברת ההדרכה (PDF)', d: 'כל ההוראות: ההתקנה עם צילומי מסך, איך משתמשים, פרומפט ההתקנה ל-Claude in Chrome, והמשפטים מהסרטון לכל סוכן.', href: '/clients/files/studio-agents/booklet.pdf', dl: 'חוברת הדרכה - סוכנים ב-Google Workspace Studio.pdf' },
+      { t: 'קוד התוסף (Code.gs)', d: 'למי שרוצה לעבור על הקוד לפני ההתקנה, למשל איש המחשבים של המשרד. להתקנה עצמה לא צריך אותו.', href: '/clients/files/studio-agents/Code.gs', dl: 'קוד התוסף - Code.gs' }
+    ]
+  };
+  function openMats(id) {
+    var it = byId[id], L = MATFILES[id]; if (!it || !L) return;
+    $('vTitle').textContent = 'מצורף לסרטון: ' + it.title;
+    VB.innerHTML = '<div class="mats-list">' + L.map(function (f) {
+      return '<a class="card mat" href="' + E(f.href) + '"' + (f.ext ? ' target="_blank" rel="noopener"' : ' download="' + E(f.dl) + '"') + '><b>' + E(f.t) + '</b><span>' + E(f.d) + '</span><em>' + (f.ext ? 'לפתיחת הקישור' : 'להורדה') + '</em></a>';
+    }).join('') + '</div>';
+    V.classList.remove('hide');
+  }
   $('view').addEventListener('click', function (e) {
     var go = e.target.closest('[data-go]'); if (go) { location.hash = go.getAttribute('data-go'); return; }
+    var mt = e.target.closest('[data-mats]'); if (mt) { e.preventDefault(); e.stopPropagation(); openMats(mt.getAttribute('data-mats')); return; }
     var cp = e.target.closest('[data-copy]'); if (cp) { copyPrompt(cp, cp.getAttribute('data-copy')); return; }
     var c = e.target.closest('[data-id]'); if (c) open(c.getAttribute('data-id'));
   });
