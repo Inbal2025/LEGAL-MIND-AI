@@ -137,6 +137,15 @@
 .shelf-nav button:focus-visible{outline:3px solid var(--teal,#2a7f7a);outline-offset:2px}
 .shelf-nav .cnt{font-weight:500;color:var(--muted)}
 .shelf-nav .st{color:#c99a3e}
+.model-bar{position:sticky;top:72px;z-index:20;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * clamp(4px,1vw,8px)) 16px;padding:10px clamp(4px,1vw,8px);background:var(--bg);border-bottom:1px solid var(--line)}
+.model-bar::-webkit-scrollbar{display:none}
+.model-bar button{flex:none;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2,var(--line));background:var(--card,#fff);color:var(--ink);font:700 15px var(--sans);cursor:pointer;white-space:nowrap}
+.model-bar button .cnt{font-weight:500;color:var(--muted);margin-inline-start:2px}
+.model-bar button[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
+.model-bar button[aria-pressed="true"] .cnt{color:inherit;opacity:.75}
+[data-theme="dark"] .model-bar button[aria-pressed="true"]{background:#e2be68;color:#14202b;border-color:#e2be68}
+.model-bar button:focus-visible{outline:3px solid var(--teal,#2a7f7a);outline-offset:2px}
+@media (max-width:520px){.model-bar{top:64px}.model-bar button{height:38px;padding:0 15px;font-size:14.5px}}
 .nv-logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:3px 8px;box-shadow:inset 0 0 0 1px rgba(15,34,54,.12);vertical-align:middle}
 .nv-logo img{display:block;height:20px;width:auto}
 .shelf>h2 .nv-logo img{height:28px}
@@ -206,6 +215,12 @@
   var SEC = LM.SECTIONS, I = LM.ICONS;
   var CHAPTERS = { 'v-studio-agents': 1 };   // videos that open in a chapter player (clients/players/<id>.html)
   var OPEN_TOP = { 'v-studio-agents': 1 };   // shown in the top shelf (signed Bunny link) but also given to everyone: no exclusive badge
+  // which AI tool each video is about; anything not listed is Claude. 'general' = shown under every filter
+  var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-pub-skill-security': ['general'], 'v-nevo-security': ['general'], 'v-nevo-welcome': ['general'] };
+  var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }];
+  function inModel(i, k) { var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
+  var MF = 'all';
+  var SHOW_MODELS = (function () { try { if (/[?&]models=1/.test(location.search)) localStorage.setItem('lmModels', '1'); if (/[?&]models=0/.test(location.search)) localStorage.removeItem('lmModels'); return localStorage.getItem('lmModels') === '1'; } catch (e) { return /[?&]models=1/.test(location.search); } })();
   function secByHash(h) { return SEC.find(function (s) { return s.hash === h; }); }
 
   // no tabs: either the four section tiles, or one section shown as tiles
@@ -231,6 +246,13 @@
       var NEVO = 'Legal Mind × נבו';
       var DOC = sec.kind === 'booklet';
       var COURSE = 'קורס Cowork';
+      // model filter (Claude / ChatGPT / Google). Preview only for now: ?models=1 (remembered on this device)
+      var all = list, mbar = '';
+      if (!DOC && SHOW_MODELS) {
+        var cnt = function (k) { return k === 'all' ? all.length : all.filter(function (i) { return inModel(i, k); }).length; };
+        mbar = '<nav class="model-bar" aria-label="סינון לפי כלי">' + MODELS.map(function (m) { return '<button type="button" data-model="' + m.k + '" aria-pressed="' + (MF === m.k) + '">' + m.t + ' <span class="cnt">' + cnt(m.k) + '</span></button>'; }).join('') + '</nav>';
+        if (MF !== 'all') list = all.filter(function (i) { return inModel(i, MF); });
+      }
       var shelves = [
         { k: 'excl', c: '', h: '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', p: (DOC ? 'מדריכים' : 'סרטונים') + ' שנמצאים רק כאן, באזור האישי.', l: list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); }) },
         { k: 'lm', c: '', h: (DOC ? 'מדריכים' : 'סרטונים') + ' נוספים של LEGAL MIND', n: 'LEGAL MIND', p: DOC ? 'מדריכים פתוחים שפורסמו גם באתר.' : 'הדרכות פתוחות שפורסמו גם באתר ובערוץ היוטיוב.', l: list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; }) },
@@ -238,7 +260,8 @@
       ].filter(function (x) { return x.l.length; });
       var vc = shelves.map(function (x) { return '<section class="shelf' + x.c + '" id="shelf-' + x.k + '"><h2>' + x.h + '</h2><p>' + x.p + '</p><div class="vitems">' + x.l.map(card).join('') + '</div></section>'; }).join('');
       var nav = shelves.length > 1 ? '<nav class="shelf-nav" aria-label="קפיצה למדף">' + shelves.map(function (x) { return '<button type="button" data-shelf="shelf-' + x.k + '">' + x.n + ' <span class="cnt">' + x.l.length + '</span></button>'; }).join('') + '</nav>' : '';
-      $('view').innerHTML = ('<div class="sec-head ' + sec.tone + '"><span class="tb">' + I[sec.kind] + '</span><div><h1>' + sec.title + '</h1><p>' + LM.countText(sec, list.length) + '</p></div></div>' + nav + vc).split('NVLOGO').join('<span class="nv-logo"><img src="/brand/nevo-logo.webp" alt="נבו" width="360" height="170"></span>');
+      $('view').innerHTML = ('<div class="sec-head ' + sec.tone + '"><span class="tb">' + I[sec.kind] + '</span><div><h1>' + sec.title + '</h1><p>' + LM.countText(sec, all.length) + '</p></div></div>' + mbar + nav + vc).split('NVLOGO').join('<span class="nv-logo"><img src="/brand/nevo-logo.webp" alt="נבו" width="360" height="170"></span>');
+      $('view').querySelectorAll('[data-model]').forEach(function (b) { b.addEventListener('click', function () { MF = b.getAttribute('data-model'); draw(); var t = $('view').querySelector('.model-bar'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); }); });
       $('view').querySelectorAll('[data-shelf]').forEach(function (b) { b.addEventListener('click', function () { var t = document.getElementById(b.getAttribute('data-shelf')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
       return;
     }
