@@ -237,7 +237,8 @@
     var list = items.filter(function (i) { return i.kind === sec.kind; });
     if ((sec.kind === 'video' || sec.kind === 'booklet') && list.length) {
       // prompts that belong to a video (related_item) get a button on its card
-      var att = function (i) { var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
+      var MATS = { 'v-studio-agents': 'מצורף: התוסף, חוברת ההדרכה והמשפטים' };
+      var att = function (i) { if (MATS[i.id]) return '<span class="att">' + (I.booklet || '') + MATS[i.id] + '</span>'; var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
       var card = function (i) {
         return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
           + '<img src="/clients/covers/' + encodeURIComponent(i.id) + '.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" onerror="this.remove()"></span>'
