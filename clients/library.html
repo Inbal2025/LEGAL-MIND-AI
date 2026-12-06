@@ -220,7 +220,7 @@
   var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }];
   function inModel(i, k) { var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
   var MF = 'all';
-  var SHOW_MODELS = (function () { try { if (/[?&]models=1/.test(location.search)) localStorage.setItem('lmModels', '1'); if (/[?&]models=0/.test(location.search)) localStorage.removeItem('lmModels'); return localStorage.getItem('lmModels') === '1'; } catch (e) { return /[?&]models=1/.test(location.search); } })();
+  var SHOW_MODELS = true;   // model filter is live for everyone (06.12.2026, approved by Tzahi)
   function secByHash(h) { return SEC.find(function (s) { return s.hash === h; }); }
 
   // no tabs: either the four section tiles, or one section shown as tiles
@@ -246,7 +246,7 @@
       var NEVO = 'Legal Mind × נבו';
       var DOC = sec.kind === 'booklet';
       var COURSE = 'קורס Cowork';
-      // model filter (Claude / ChatGPT / Google). Preview only for now: ?models=1 (remembered on this device)
+      // model filter (Claude / ChatGPT / Google) above the shelves
       var all = list, mbar = '';
       if (!DOC && SHOW_MODELS) {
         var cnt = function (k) { return k === 'all' ? all.length : all.filter(function (i) { return inModel(i, k); }).length; };
