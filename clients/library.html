@@ -225,6 +225,7 @@
   var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], 'v-pub-skill-security': ['general'], 'v-nevo-security': ['general'], 'v-nevo-welcome': ['general'] };
   var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }];
   function inModel(i, k) { var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
+  function DUR(t) { if (t < 3600) return '<span dir="ltr">' + LM.dur(t) + '</span> דקות'; var m = Math.floor(t / 60) % 60, x = t % 60; return '<span dir="ltr">' + Math.floor(t / 3600) + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x + '</span> שעות'; }
   var MF = 'all';
   var SHOW_MODELS = true;   // model filter is live for everyone (06.12.2026, approved by Tzahi)
   function secByHash(h) { return SEC.find(function (s) { return s.hash === h; }); }
@@ -247,7 +248,7 @@
       var card = function (i) {
         return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
           + '<img src="/clients/covers/' + encodeURIComponent(i.id) + '.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" onerror="this.remove()"></span>'
-          + '<span class="vi"><b>' + E(i.title) + '</b><span>' + E(i.desc) + '</span>' + (i.duration_sec ? '<i><span dir="ltr">' + LM.dur(i.duration_sec) + '</span> דקות</i>' : '') + att(i) + '</span></button>';
+          + '<span class="vi"><b>' + E(i.title) + '</b><span>' + E(i.desc) + '</span>' + (i.duration_sec ? '<i>' + DUR(i.duration_sec) + '</i>' : '') + att(i) + '</span></button>';
       };
       // three shelves: exclusive to Legal Mind clients first, then the public videos, then the Legal Mind x Nevo series
       var NEVO = 'Legal Mind × נבו';
@@ -276,7 +277,7 @@
     var cards = list.map(function (i) {
       if (i.kind === 'prompt') return '<div class="tile pr ' + sec.tone + '" data-id="' + E(i.id) + '"><span class="tt">' + E(i.title) + '</span><span class="td">' + E(i.desc) + '</span><button class="copy" type="button" data-copy="' + E(i.id) + '" aria-label="העתקת הפרומפט: ' + E(i.title) + '">' + I.copy + '<span>העתקה</span></button></div>';
       var facts = [];
-      if (i.kind === 'video' && i.duration_sec) facts.push('<span dir="ltr">' + LM.dur(i.duration_sec) + '</span> דקות');
+      if (i.kind === 'video' && i.duration_sec) facts.push(DUR(i.duration_sec));
       if (i.kind === 'booklet') { if (i.pages) facts.push(i.pages + ' עמודים'); if (i.updated_at) facts.push('עודכנה ' + D(i.updated_at)); }
       if (i.kind === 'skill') facts.push('הורדה והתקנה בשלושה צעדים');
       return '<button class="tile ' + sec.tone + '" type="button" data-id="' + E(i.id) + '">' + (i.is_new ? '<span class="new">חדש</span>' : '') + '<span class="tb">' + (I[i.kind] || I.booklet) + '</span><span class="tt">' + E(i.title) + '</span><span class="td">' + E(i.desc) + '</span>' + (facts.length ? '<span class="tc">' + facts.join(' · ') + '</span>' : '') + '</button>';
