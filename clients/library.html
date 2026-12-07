@@ -271,8 +271,8 @@
       // the star chip filters to the exclusive ones only; there is no separate 'LEGAL MIND' shelf
       var W = DOC ? 'מדריכים' : 'סרטונים';
       var topL = list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
-      var exL = topL.filter(function (i) { return !OPEN_TOP[i.id]; });   // starred = really exclusive (OPEN_TOP items sit on top but are open to all)
       var pubL = list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; });
+      var exL = topL.concat(pubL).filter(function (i) { return (!i.pub || i.excl) && !OPEN_TOP[i.id]; });   // every starred video (incl. the Cowork course), in list order
       var nevoL = list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; });
       var chips = [
         { k: 'excl', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', l: exL },
