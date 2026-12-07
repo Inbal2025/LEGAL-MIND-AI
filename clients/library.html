@@ -222,7 +222,7 @@
   var CHAPTERS = { 'v-studio-agents': 1 };   // videos that open in a chapter player (clients/players/<id>.html)
   var OPEN_TOP = { 'v-studio-agents': 1, 'v-gpt-work-workshop': 1 };   // shown in the top shelf (signed Bunny link) but also given to everyone: no exclusive badge
   // which AI tool each video is about; anything not listed is Claude. 'general' = shown under every filter
-  var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], 'v-pub-skill-security': ['general'], 'v-nevo-security': ['general'], 'v-nevo-welcome': ['general'] };
+  var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], };   // Nevo series + skill security are Claude videos (07.12: 'general' showed Nevo under Google)
   var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }];
   function inModel(i, k) { var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
   function DUR(t) { if (t < 3600) return '<span dir="ltr">' + LM.dur(t) + '</span> דקות'; var m = Math.floor(t / 60) % 60, x = t % 60; return '<span dir="ltr">' + Math.floor(t / 3600) + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x + '</span> שעות'; }
