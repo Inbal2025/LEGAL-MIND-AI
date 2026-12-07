@@ -270,7 +270,8 @@
       // two shelves (07.12.2026, Tzahi): all LEGAL MIND videos together (exclusive first, marked with a star), then the Nevo series.
       // the star chip filters to the exclusive ones only; there is no separate 'LEGAL MIND' shelf
       var W = DOC ? 'מדריכים' : 'סרטונים';
-      var exL = list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
+      var topL = list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
+      var exL = topL.filter(function (i) { return !OPEN_TOP[i.id]; });   // starred = really exclusive (OPEN_TOP items sit on top but are open to all)
       var pubL = list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; });
       var nevoL = list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; });
       var chips = [
@@ -279,7 +280,7 @@
       ];
       if (SF !== 'all' && !chips.some(function (x) { return x.k === SF && x.l.length; })) SF = 'all';
       var shelves = [
-        { k: 'main', c: '', h: SF === 'excl' ? '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND' : (DOC ? 'המדריכים' : 'הסרטונים'), p: SF === 'excl' ? W + ' שנמצאים רק כאן, באזור האישי.' : (exL.length ? 'מסומנים בכוכב: ' + W + ' שנמצאים רק כאן, באזור האישי.' : ''), l: SF === 'excl' ? exL : exL.concat(pubL), on: SF === 'all' || SF === 'excl' },
+        { k: 'main', c: '', h: SF === 'excl' ? '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND' : (DOC ? 'המדריכים' : 'הסרטונים'), p: SF === 'excl' ? W + ' שנמצאים רק כאן, באזור האישי.' : (exL.length ? 'מסומנים בכוכב: ' + W + ' שנמצאים רק כאן, באזור האישי.' : ''), l: SF === 'excl' ? exL : topL.concat(pubL), on: SF === 'all' || SF === 'excl' },
         { k: 'nevo', c: ' nevo', h: W + ' - שיתוף פעולה של LEGAL MIND עם NVLOGO', p: DOC ? 'המדריכים הרשמיים של נבו לחיבור נבו ל-Claude.' : 'הסדרה המשותפת של LEGAL MIND ונבו, לפי הסדר.', l: nevoL, on: SF === 'all' || SF === 'nevo' }
       ];
       var vc = shelves.filter(function (x) { return x.on && x.l.length; }).map(function (x) { return '<section class="shelf' + x.c + '" id="shelf-' + x.k + '"><h2>' + x.h + '</h2>' + (x.p ? '<p>' + x.p + '</p>' : '') + '<div class="vitems">' + x.l.map(card).join('') + '</div></section>'; }).join('');
