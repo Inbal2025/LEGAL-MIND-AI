@@ -266,7 +266,7 @@
       }
       var shelves = [
         { k: 'excl', c: '', h: '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', p: (DOC ? 'מדריכים' : 'סרטונים') + ' שנמצאים רק כאן, באזור האישי.', l: list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); }) },
-        { k: 'lm', c: '', h: (DOC ? 'מדריכים' : 'סרטונים') + ' נוספים של LEGAL MIND', n: 'LEGAL MIND', p: DOC ? 'מדריכים פתוחים שפורסמו גם באתר.' : 'הדרכות פתוחות שפורסמו גם באתר ובערוץ היוטיוב.', l: list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; }) },
+        { k: 'lm', c: '', h: (DOC ? 'מדריכים' : 'סרטונים') + ' של LEGAL MIND', n: 'LEGAL MIND', p: DOC ? 'מדריכים פתוחים שפורסמו גם באתר.' : 'הדרכות פתוחות שפורסמו גם באתר ובערוץ היוטיוב.', l: list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; }) },
         { k: 'nevo', c: ' nevo', h: (DOC ? 'מדריכים' : 'סרטונים') + ' - שיתוף פעולה של LEGAL MIND עם NVLOGO', n: 'שיתוף פעולה עם NVLOGO', p: DOC ? 'המדריכים הרשמיים של נבו לחיבור נבו ל-Claude.' : 'הסדרה המשותפת של LEGAL MIND ונבו, לפי הסדר.', l: list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; }) }
       ];
       var allShelves = shelves; shelves = shelves.filter(function (x) { return x.l.length; });
