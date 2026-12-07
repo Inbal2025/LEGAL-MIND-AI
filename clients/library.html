@@ -267,15 +267,23 @@
         mbar = '<nav class="model-bar" aria-label="סינון לפי כלי">' + MODELS.map(function (m) { return '<button type="button" data-model="' + m.k + '" aria-pressed="' + (MF === m.k) + '">' + m.t + ' <span class="cnt">' + cnt(m.k) + '</span></button>'; }).join('') + '</nav>';
         if (MF !== 'all') list = all.filter(function (i) { return inModel(i, MF); });
       }
-      var shelves = [
-        { k: 'excl', c: '', h: '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', p: (DOC ? 'מדריכים' : 'סרטונים') + ' שנמצאים רק כאן, באזור האישי.', l: list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); }) },
-        { k: 'lm', c: '', h: (DOC ? 'מדריכים' : 'סרטונים') + ' של LEGAL MIND', n: 'LEGAL MIND', p: DOC ? 'מדריכים פתוחים שפורסמו גם באתר.' : 'הדרכות פתוחות שפורסמו גם באתר ובערוץ היוטיוב.', l: list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; }) },
-        { k: 'nevo', c: ' nevo', h: (DOC ? 'מדריכים' : 'סרטונים') + ' - שיתוף פעולה של LEGAL MIND עם NVLOGO', n: 'שיתוף פעולה עם NVLOGO', p: DOC ? 'המדריכים הרשמיים של נבו לחיבור נבו ל-Claude.' : 'הסדרה המשותפת של LEGAL MIND ונבו, לפי הסדר.', l: list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; }) }
+      // two shelves (07.12.2026, Tzahi): all LEGAL MIND videos together (exclusive first, marked with a star), then the Nevo series.
+      // the star chip filters to the exclusive ones only; there is no separate 'LEGAL MIND' shelf
+      var W = DOC ? 'מדריכים' : 'סרטונים';
+      var exL = list.filter(function (i) { return (!i.pub || i.excl) && i.topic !== COURSE; }).sort(function (a, b) { return (a.sort || 999) - (b.sort || 999); });
+      var pubL = list.filter(function (i) { return (i.pub && !i.excl && i.topic !== NEVO) || i.topic === COURSE; });
+      var nevoL = list.filter(function (i) { return i.pub && !i.excl && i.topic === NEVO; });
+      var chips = [
+        { k: 'excl', n: '<span class="st" aria-hidden="true">★</span> בלעדי ללקוחות', l: exL },
+        { k: 'nevo', n: 'שיתוף פעולה עם NVLOGO', l: nevoL }
       ];
-      var allShelves = shelves; shelves = shelves.filter(function (x) { return x.l.length; });
-      if (SF !== 'all' && !shelves.some(function (x) { return x.k === SF; })) SF = 'all';
-      var vc = shelves.filter(function (x) { return SF === 'all' || x.k === SF; }).map(function (x) { return '<section class="shelf' + x.c + '" id="shelf-' + x.k + '"><h2>' + x.h + '</h2><p>' + x.p + '</p><div class="vitems">' + x.l.map(card).join('') + '</div></section>'; }).join('');
-      var nav = (shelves.length > 1 || (MF !== 'all' && allShelves.length > 1)) ? '<nav class="shelf-nav" aria-label="סינון לפי מדף">' + allShelves.map(function (x) { return '<button type="button" data-shelf="shelf-' + x.k + '" aria-pressed="' + (SF === x.k) + '"' + (x.l.length ? '' : ' disabled title="אין סרטונים בסינון הזה"') + '>' + x.n + ' <span class="cnt">' + x.l.length + '</span></button>'; }).join('') + '</nav>' : '';
+      if (SF !== 'all' && !chips.some(function (x) { return x.k === SF && x.l.length; })) SF = 'all';
+      var shelves = [
+        { k: 'main', c: '', h: SF === 'excl' ? '<span class="star" aria-hidden="true">★</span>בלעדי ללקוחות LEGAL MIND' : (DOC ? 'המדריכים' : 'הסרטונים'), p: SF === 'excl' ? W + ' שנמצאים רק כאן, באזור האישי.' : (exL.length ? 'מסומנים בכוכב: ' + W + ' שנמצאים רק כאן, באזור האישי.' : ''), l: SF === 'excl' ? exL : exL.concat(pubL), on: SF === 'all' || SF === 'excl' },
+        { k: 'nevo', c: ' nevo', h: W + ' - שיתוף פעולה של LEGAL MIND עם NVLOGO', p: DOC ? 'המדריכים הרשמיים של נבו לחיבור נבו ל-Claude.' : 'הסדרה המשותפת של LEGAL MIND ונבו, לפי הסדר.', l: nevoL, on: SF === 'all' || SF === 'nevo' }
+      ];
+      var vc = shelves.filter(function (x) { return x.on && x.l.length; }).map(function (x) { return '<section class="shelf' + x.c + '" id="shelf-' + x.k + '"><h2>' + x.h + '</h2>' + (x.p ? '<p>' + x.p + '</p>' : '') + '<div class="vitems">' + x.l.map(card).join('') + '</div></section>'; }).join('');
+      var nav = '<nav class="shelf-nav" aria-label="סינון">' + chips.map(function (x) { return '<button type="button" data-shelf="shelf-' + x.k + '" aria-pressed="' + (SF === x.k) + '"' + (x.l.length ? '' : ' disabled title="אין ' + W + ' בסינון הזה"') + '>' + x.n + ' <span class="cnt">' + x.l.length + '</span></button>'; }).join('') + '</nav>';
       $('view').innerHTML = ('<div class="sec-head ' + sec.tone + '"><span class="tb">' + I[sec.kind] + '</span><div><h1>' + sec.title + '</h1><p>' + LM.countText(sec, all.length) + '</p></div></div>' + mbar + nav + vc).split('NVLOGO').join('<span class="nv-logo"><img src="/brand/nevo-logo.webp" alt="נבו" width="360" height="170"></span>');
       $('view').querySelectorAll('[data-model]').forEach(function (b) { b.addEventListener('click', function () { MF = b.getAttribute('data-model'); draw(); var t = $('view').querySelector('.model-bar'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); }); });
       $('view').querySelectorAll('[data-shelf]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-shelf').replace('shelf-', ''); SF = SF === k ? 'all' : k; draw(); }); });
