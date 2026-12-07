@@ -151,7 +151,7 @@
 [data-theme="dark"] .model-bar button[aria-pressed="true"]{background:#e2be68;color:#14202b;border-color:#e2be68}
 .model-bar button:focus-visible{outline:3px solid var(--teal,#2a7f7a);outline-offset:2px}
 .shelf{scroll-margin-top:150px}
-@media (max-width:520px){.shelf{scroll-margin-top:136px}.model-bar{top:64px;gap:6px}.model-bar button{height:38px;padding:0 10px;font-size:13.5px}}
+@media (max-width:520px){.shelf{scroll-margin-top:180px}.model-bar{top:64px;gap:6px;flex-wrap:wrap}.model-bar button{height:36px;padding:0 11px;font-size:13.5px}}
 .nv-logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:3px 8px;box-shadow:inset 0 0 0 1px rgba(15,34,54,.12);vertical-align:middle}
 .nv-logo img{display:block;height:20px;width:auto}
 .shelf>h2 .nv-logo img{height:28px}
@@ -222,9 +222,9 @@
   var CHAPTERS = { 'v-studio-agents': 1 };   // videos that open in a chapter player (clients/players/<id>.html)
   var OPEN_TOP = { 'v-studio-agents': 1, 'v-gpt-work-workshop': 1 };   // shown in the top shelf (signed Bunny link) but also given to everyone: no exclusive badge
   // which AI tool each video is about; anything not listed is Claude. 'general' = shown under every filter
-  var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], };   // Nevo series + skill security are Claude videos (07.12: 'general' showed Nevo under Google)
-  var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }];
-  function inModel(i, k) { var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
+  var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], 'v-copilot-course': ['copilot'] };   // Nevo series + skill security are Claude videos (07.12: 'general' showed Nevo under Google)
+  var MODELS = [{ k: 'all', t: 'הכול' }, { k: 'claude', t: 'Claude' }, { k: 'chatgpt', t: 'ChatGPT' }, { k: 'google', t: 'Google' }, { k: 'copilot', t: 'Copilot' }, { k: 'nevo', t: 'נבו' }];
+  function inModel(i, k) { if (k === 'nevo') return i.topic === 'Legal Mind × נבו'; var m = MODEL_OF[i.id] || ['claude']; return m.indexOf('general') >= 0 || m.indexOf(k) >= 0; }
   function DUR(t) { if (t < 3600) return '<span dir="ltr">' + LM.dur(t) + '</span> דקות'; var m = Math.floor(t / 60) % 60, x = t % 60; return '<span dir="ltr">' + Math.floor(t / 3600) + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x + '</span> שעות'; }
   var MF = 'all';
   var SHOW_MODELS = true;   // model filter is live for everyone (06.12.2026, approved by Tzahi)
