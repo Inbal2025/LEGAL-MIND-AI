@@ -160,6 +160,7 @@
 .shelf>h2{display:flex;align-items:center;gap:12px;font:400 clamp(22px,2vw,27px)/1.25 var(--head);color:var(--ink);margin:0 0 6px}
 .shelf>p{margin:0 0 clamp(16px,1.8vw,22px);color:var(--muted);font-size:15.5px}
 .shelf>h2 .star{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#f2dc9b,#c99a3e);color:#fff;font-size:17px;box-shadow:0 4px 12px -4px rgba(150,110,30,.6)}
+.vcard .cv .new.newest{color:#3b2a08;background:linear-gradient(145deg,#f6e3a8,#d4a84a);box-shadow:0 6px 16px -6px rgba(120,84,20,.65)}
 .vcard .cv .excl{position:absolute;top:12px;inset-inline-end:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 12px 6px;border-radius:999px;font:700 14px/1 var(--sans);color:#3b2a08;background:linear-gradient(145deg,#f6e3a8,#d4a84a);box-shadow:0 6px 16px -6px rgba(120,85,20,.7),inset 0 0 0 1px rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){.vcard{transition:none}.vcard:hover,.vcard:active{transform:none}}
 .vmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,16,24,.72);backdrop-filter:blur(4px)}
@@ -220,6 +221,7 @@
   var D = function (iso) { return iso ? new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   var SEC = LM.SECTIONS, I = LM.ICONS;
   var CHAPTERS = { 'v-studio-agents': 1 };   // videos that open in a chapter player (clients/players/<id>.html)
+  var NEWEST = { 'v-claude-projects-new': 1 };   // gold 'החדש ביותר' badge (Tzahi 07.12)
   var OPEN_TOP = { 'v-studio-agents': 1, 'v-gpt-work-workshop': 1 };   // shown in the top shelf (signed Bunny link) but also given to everyone: no exclusive badge
   // which AI tool each video is about; anything not listed is Claude. 'general' = shown under every filter
   var MODEL_OF = { 'v-chatgpt-intro': ['chatgpt'], 'v-pub-dpa': ['chatgpt'], 'v-pub-gpts': ['chatgpt', 'claude'], 'v-gemini-site': ['google'], 'v-studio-agents': ['google'], 'v-gpt-work-workshop': ['chatgpt'], 'v-copilot-course': ['copilot'] };   // Nevo series + skill security are Claude videos (07.12: 'general' showed Nevo under Google)
@@ -246,7 +248,7 @@
       var MATS = { 'v-studio-agents': 'מצורף: התוסף וחוברת ההדרכה להורדה' };
       var att = function (i) { if (MATS[i.id]) return '<span class="att" data-mats="' + E(i.id) + '" role="button" tabindex="0">' + (I.booklet || '') + MATS[i.id] + '</span>'; var n = items.filter(function (p) { return p.kind === 'prompt' && p.related === i.id; }).length; return n ? '<span class="att" data-go="prompts">' + (I.prompt || '') + 'הפרומפטים מהסרטון · ' + n + ' להעתקה</span>' : ''; };
       var card = function (i) {
-        return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
+        return '<button class="vcard" type="button" data-id="' + E(i.id) + '" aria-label="' + E(i.title) + '"><span class="cv">' + (NEWEST[i.id] ? '<span class="new newest">החדש ביותר</span>' : i.is_new ? '<span class="new">חדש</span>' : '') + ((!i.pub || i.excl) && !OPEN_TOP[i.id] ? '<span class="excl"><span aria-hidden="true">★</span>בלעדי ללקוחות</span>' : '')
           + '<img src="/clients/covers/' + encodeURIComponent(i.id) + '.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" onerror="this.remove()"></span>'
           + '<span class="vi"><b>' + E(i.title) + '</b><span>' + E(i.desc) + '</span>' + (i.duration_sec ? '<i>' + DUR(i.duration_sec) + '</i>' : '') + att(i) + '</span></button>';
       };
