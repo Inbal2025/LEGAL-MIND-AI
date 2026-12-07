@@ -51,26 +51,16 @@ form .btn{width:100%;min-height:50px}
     <div class="box">
       <div id="step-ask">
         <h2>כניסה</h2>
-        <p class="lead">בלי סיסמה. נשלח לכם למייל קוד כניסה.</p>
+        <p class="lead" id="lead">נכנסים עם המייל שלכם במשרד והסיסמה של המשרד.</p>
         <form id="f" novalidate>
-          <div class="field"><label for="email">המייל שלכם במשרד</label><input id="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@office.co.il"></div>
-          <button class="btn btn-gold" id="go" type="submit">שליחת קוד כניסה</button>
+          <div class="field"><label for="email">המייל שלכם במשרד</label><input id="email" type="email" autocomplete="username" inputmode="email" required placeholder="name@office.co.il"></div>
+          <div class="field" id="pwf"><label for="pw">הסיסמה של המשרד</label><input id="pw" type="password" autocomplete="current-password" required dir="ltr" style="text-align:left"></div>
+          <button class="btn btn-gold" id="go" type="submit">כניסה</button>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
         </form>
-        <div class="note how">
-          <p><strong>איך זה עובד, ולמה בלי סיסמה?</strong></p>
-          <ol>
-            <li>מקלידים את המייל שלכם במשרד, זה שאושר אצלנו.</li>
-            <li>נשלח אליו מייל עם כפתור כניסה וקוד. לוחצים על הכפתור באותו מחשב, או מקלידים כאן את הקוד, בתוך 10 דקות.</li>
-            <li>לא מוצאים את המייל? חפשו בתיבת המייל את המילים "קוד הכניסה". Gmail ממיין אותו לבד: לפעמים לתיבה הראשית, לפעמים ללשונית "עדכונים" או לספאם. השתמשו תמיד בקוד מהמייל האחרון, כי כל שליחה חוזרת מבטלת את הקודם.
-              <div class="mdemo" aria-hidden="true">
-                <div class="mbar"><span class="mglass"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><span class="mtxt" id="mtxt"></span><span class="mcar"></span></div>
-                <div class="mres" id="mres"><b>LEGAL MIND</b><span>קוד הכניסה לאזור האישי של LEGAL MIND</span><i id="mtime"></i></div>
-                <span class="mptr" id="mptr"></span>
-              </div></li>
-            <li>זהו. המכשיר זוכר אתכם 30 יום, גם אם סוגרים את הדפדפן, עד שלוחצים "התנתקות".</li>
-          </ol>
-          <p>בלי סיסמה, אין מה לזכור ואין מה לגנוב. רק מי שיש לו גישה לתיבת המייל שלכם יכול להיכנס.</p>
+        <div class="note">
+          <p id="forgot"><strong>שכחתם את הסיסמה?</strong> פנו ל-<span dir="ltr">LEGAL MIND</span>.</p>
+          <p>המכשיר זוכר אתכם 30 יום, גם אם סוגרים את הדפדפן, עד שלוחצים "התנתקות".</p>
           <p>האזור פתוח למשרדים שעברו הטמעה. <a href="/#fit">לבדיקת התאמה למשרד שלכם</a></p>
         </div>
       </div>
@@ -99,10 +89,27 @@ form .btn{width:100%;min-height:50px}
   if (out) { msg.textContent = reasons[out] || reasons.denied; msg.className = 'msg err'; }
   // already signed in? go straight to the dashboard
   if (!LM.MOCK) LM.sb.auth.getSession().then(function (r) { if (r.data.session) location.replace(LM.CFG.home); });
+  // default: e-mail + office password. /clients/?code = e-mail code (LEGAL MIND staff only)
+  var codeMode = new URLSearchParams(location.search).has('code');
+  if (codeMode) {
+    document.getElementById('pwf').classList.add('hide'); document.getElementById('forgot').classList.add('hide');
+    document.getElementById('lead').textContent = 'נשלח לכם למייל קוד כניסה.'; go.textContent = 'שליחת קוד כניסה';
+  }
   f.addEventListener('submit', async function (e) {
     e.preventDefault();
     var email = document.getElementById('email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'נא להקליד כתובת מייל תקינה.'; msg.className = 'msg err'; return; }
+    if (!codeMode) {
+      var pw = document.getElementById('pw').value.trim();
+      if (!pw) { msg.textContent = 'נא להקליד את הסיסמה של המשרד.'; msg.className = 'msg err'; return; }
+      go.disabled = true; msg.textContent = ''; msg.className = 'msg';
+      if (LM.MOCK) { location.href = LM.link(LM.CFG.home); return; }
+      var pr = await LM.sb.auth.signInWithPassword({ email: email, password: pw });
+      go.disabled = false;
+      if (pr.error && pr.error.status === 429) { msg.textContent = 'היו יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.'; msg.className = 'msg err'; return; }
+      if (pr.error || !pr.data || !pr.data.session) { msg.textContent = 'המייל או הסיסמה לא נכונים. בדקו את הסיסמה של המשרד ונסו שוב.'; msg.className = 'msg err'; return; }
+      location.replace(LM.CFG.home); return;
+    }
     go.disabled = true; msg.textContent = ''; msg.className = 'msg';
     if (LM.MOCK) { location.href = LM.link(LM.CFG.home); return; }
     // shouldCreateUser:false = only users created by the admin (allowlist) receive a link (protection 1)
