@@ -263,12 +263,11 @@
   var KINDS = { video: 'סרטון', booklet: 'חוברת', skill: 'סקיל', prompt: 'פרומפט' };
   function link(path) { return path + (MOCK ? (path.indexOf('?') < 0 ? '?' : '&') + 'mock=' + (EMPTY ? 'empty' : '1') : ''); }
 
-  // the four library sections, shared by the home tiles and the library page
+  // the three library sections (prompts removed 07.12.2026), shared by the home tiles and the library page
   var SECTIONS = [
     { kind: 'video', hash: 'videos', tone: 't-teal', title: 'סרטונים', line: 'הדרכות קצרות, צעד אחר צעד', one: 'סרטון אחד', many: 'סרטונים', soon: 'בקרוב יעלו לכאן סרטונים' },
     { kind: 'booklet', hash: 'booklets', tone: 't-sand', title: 'חוברות הדרכה', line: 'מדריכים כתובים לקריאה בנחת', one: 'חוברת אחת', many: 'חוברות', soon: 'בקרוב יעלו לכאן חוברות הדרכה' },
-    { kind: 'skill', hash: 'skills', tone: 't-sage', title: 'סקילים', line: 'פעילים אצלכם ב-<span dir="ltr">Claude</span>, עם חוברת לכל סקיל', one: 'סקיל אחד', many: 'סקילים', soon: 'בקרוב יעלו לכאן סקילים' },
-    { kind: 'prompt', hash: 'prompts', tone: 't-gold', title: 'פרומפטים מוכנים', line: 'מעתיקים, מדביקים, וזה עובד', one: 'פרומפט אחד', many: 'פרומפטים', soon: 'בקרוב יעלו לכאן פרומפטים' }
+    { kind: 'skill', hash: 'skills', tone: 't-sage', title: 'סקילים', line: 'פעילים אצלכם ב-<span dir="ltr">Claude</span>, עם חוברת לכל סקיל', one: 'סקיל אחד', many: 'סקילים', soon: 'בקרוב יעלו לכאן סקילים' }
   ];
   function countText(sec, n) { return !n ? 'בקרוב' : n === 1 ? sec.one : n + ' ' + sec.many; }
   var COVERS = ['v-claude-intro', 'v-office-assistant', 'v-writing-coach'];

@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/clients/portal.css?v=20261124a">
 <style>
-.lib-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,28px);margin-top:clamp(24px,3vw,36px)}
+.lib-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,28px);margin-top:clamp(24px,3vw,36px)}
 .lib-tiles .tile{min-height:200px}
 .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,26px)}
 .items .tile{min-height:220px}
@@ -29,7 +29,7 @@
 .copy.done{color:var(--tk)}
 .bottom-space{height:96px}
 @media (max-width:900px){.items{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.items{grid-template-columns:1fr}.items .tile{min-height:0}.lib-tiles{gap:16px}.lib-tiles .tile{min-height:150px;padding:18px 16px}.lib-tiles .tile .tb{width:52px;height:52px}.lib-tiles .tile .tt{font-size:21px}.lib-tiles .tile .td{font-size:14.5px}}
+@media (max-width:600px){.lib-tiles{grid-template-columns:1fr}.items{grid-template-columns:1fr}.items .tile{min-height:0}.lib-tiles{gap:16px}.lib-tiles .tile{min-height:150px;padding:18px 16px}.lib-tiles .tile .tb{width:52px;height:52px}.lib-tiles .tile .tt{font-size:21px}.lib-tiles .tile .td{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.copy{transition:none}.copy:hover,.copy:active{transform:none}}
 
 /* skills: rows, search, groups */
@@ -206,7 +206,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
-<script src="/clients/portal.js?v=20261129a"></script>
+<script src="/clients/portal.js?v=20261207a"></script>
 <script>
 (async function () {
   var $ = function (id) { return document.getElementById(id); }, E = LM.esc;
