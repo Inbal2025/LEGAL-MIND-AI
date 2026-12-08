@@ -1388,7 +1388,7 @@ window.addEventListener('DOMContentLoaded', function(){
       <div class="lmsec-card"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i><h3>הרשאות לפי מדיניות המשרד</h3><p>מומחי ה-IT שלנו מגדירים מנויים, הרשאות ואבטחת מידע לפי המדיניות והרגולציה של המשרד.</p></div>
       <div class="lmsec-card"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 16l9-9 3 3-9 9H6z"/></svg></i><h3>האחריות נשארת אצל עורך הדין</h3><p>כל תוצר נבדק על ידי עורך דין לפני שהוא יוצא מהמשרד. הבינה המלאכותית היא כלי עבודה, לא תחליף לשיקול הדעת.</p></div>
     </div>
-    <a class="lmsec-more" href="https://www.youtube.com/watch?v=sfr2diEKrwQ" target="_blank" rel="noopener">לסרטון של עו״ד רועי נימצוביץ׳ על פרטיות ותיקון 13 ←</a>
+    <a class="lmsec-more" href="/videos/" data-yt="sfr2diEKrwQ" data-title="אבטחת מידע ופרטיות בכלי AI, עו״ד רועי נימצוביץ׳">לסרטון של עו״ד רועי נימצוביץ׳ על פרטיות ותיקון 13 ←</a>
   </div>
 </section>
 
@@ -1812,11 +1812,11 @@ window.addEventListener('DOMContentLoaded', function(){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && d.open) close(); });
   d.addEventListener('click',function(e){ if(e.target===d) close(); });
   d.querySelector('.vbox-x').addEventListener('click',close);
-  document.querySelectorAll('.nh-video').forEach(function(b){
-    b.addEventListener('click',function(){
+  document.querySelectorAll('.nh-video,.lmsec-more[data-yt]').forEach(function(b){
+    b.addEventListener('click',function(e){ if(b.tagName==='A') e.preventDefault();
       var f=document.createElement('iframe');
       f.src=(window.lmVid?lmVid(b.getAttribute('data-yt')):(window.lmVid?lmVid(b.getAttribute('data-yt')):'https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1&playsinline=1'));
-      f.title='סרטון התדמית של LEGAL MIND ונבו';
+      f.title=b.getAttribute('data-title')||'סרטון התדמית של LEGAL MIND ונבו';
       f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin';
       box.innerHTML=''; box.appendChild(f); d.showModal();
