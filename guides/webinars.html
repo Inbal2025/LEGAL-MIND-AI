@@ -228,6 +228,7 @@
     --line: #23374F; --line-strong: #2F4864; --brand-wash: #17332F;
   }
 </style>
+<script src="/lm-video.js?v=0812"></script>
 </head>
 <body>
 
@@ -422,7 +423,7 @@
     b.addEventListener('click',function(e){
       e.preventDefault();
       var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0';
+      f.src=(window.lmVid?lmVid(b.getAttribute('data-yt')):(window.lmVid?lmVid(b.getAttribute('data-yt')):'https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0'));
       f.title='הקלטת וובינר';
       f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
       f.allowFullscreen=true;

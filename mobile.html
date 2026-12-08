@@ -1165,6 +1165,7 @@ window.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <script src="/meta-pixel.js"></script>  <!-- Meta Pixel, נטען רק אחרי הסכמה -->
+<script src="/lm-video.js?v=0812"></script>
 </head>
 <body data-fit-end>
 <script>(function(){try{if(/mobile\.html$/i.test(location.pathname)){history.replaceState(null,"",location.pathname.replace(/mobile\.html$/i,"")+location.search+location.hash);}}catch(e){}})();</script>
@@ -1484,7 +1485,7 @@ window.addEventListener('DOMContentLoaded', function(){
   <div class="lecbox-head"><h3 id="lecbox-t">הרצאה של עו"ד אסף אברמזון בכנס עורכי הדין של "פרו נדל"ן"</h3><p>עו"ד אסף אברמזון, ממייסדי <span dir="ltr">LEGAL MIND</span> · 19 דקות</p></div>
   <div class="lecbox-frame"></div>
 </dialog>
-<script src="/lectures/assets/lectures.js?v=2911h" defer></script>
+<script src="/lectures/assets/lectures.js?v=0812" defer></script>
 <script src="/lectures/assets/form.js?v=2911c" defer></script>
 <!-- NEVO PARTNERSHIP (moved down from the hero, 18.11) -->
 <section class="lmnevo" aria-label="שיתוף הפעולה עם נבו">
@@ -1814,7 +1815,7 @@ window.addEventListener('DOMContentLoaded', function(){
   document.querySelectorAll('.nh-video').forEach(function(b){
     b.addEventListener('click',function(){
       var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.src=(window.lmVid?lmVid(b.getAttribute('data-yt')):(window.lmVid?lmVid(b.getAttribute('data-yt')):'https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1&playsinline=1'));
       f.title='סרטון התדמית של LEGAL MIND ונבו';
       f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin';

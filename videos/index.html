@@ -258,6 +258,7 @@
     .vbox { width: 94vw; }
   }
 </style>
+<script src="/lm-video.js?v=0812"></script>
 </head>
 <body>
 
@@ -445,7 +446,7 @@
   </div>
 
   <div class="vcard">
-    <button class="film" type="button" data-src="claude-notion.mp4?v=2110" aria-label="ניגון הסרטון: Claude ו-Notion">
+    <button class="film" type="button" data-src="claude-notion.mp4?v=2110" data-bunny="558c55a7-1b11-4376-bb63-265360b94a2b" aria-label="ניגון הסרטון: Claude ו-Notion">
       <img src="claude-notion-cover.webp?v=2211" alt="" width="1280" height="720">
       <span class="film-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
       <span class="film-time" aria-hidden="true">6:24</span>
@@ -456,7 +457,7 @@
     <span class="vcard-guest">מציג: עו"ד אסף אברמזון</span><span class="vcard-note">כ-6 דקות</span>
   </div>
   <div class="vcard">
-    <button class="film" type="button" data-src="claude-projects.mp4?v=2310" data-tall aria-label="ניגון הסרטון: Claude Projects">
+    <button class="film" type="button" data-src="claude-projects.mp4?v=2310" data-bunny="d8220b63-3dd9-46bd-a538-83d24b976073" data-tall aria-label="ניגון הסרטון: Claude Projects">
       <img src="claude-projects-cover.webp?v=2310" alt="" width="1280" height="720" loading="lazy">
       <span class="film-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
       <span class="film-time" aria-hidden="true">8:50</span>
@@ -643,10 +644,10 @@
     b.addEventListener('click',function(){
       box.innerHTML='';
       d.classList.toggle('tall',b.hasAttribute('data-tall'));
-      var yt=b.getAttribute('data-yt');
-      if(yt){
+      var yt=b.getAttribute('data-yt'), bn=b.getAttribute('data-bunny');
+      if(yt||(bn&&window.lmBunny)){
         var f=document.createElement('iframe');
-        f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        f.src=bn&&window.lmBunny?lmBunny(bn):(window.lmVid?lmVid(yt):(window.lmVid?lmVid(yt):'https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&modestbranding=1&playsinline=1'));
         f.title=b.getAttribute('aria-label');
         f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin';

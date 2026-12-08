@@ -567,6 +567,7 @@ main,.wall,.lane{overflow-x:clip;max-width:100%}
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/brand/favicon-192.png">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<script src="/lm-video.js?v=0812"></script>
 </head>
 <body>
 <a class="skip" href="#top">דילוג לתוכן</a>
@@ -818,7 +819,7 @@ var _lm_chkEmail=chkEmail;chkEmail=function(v){var r=_lm_chkEmail(v);if(r.err)re
 })();
 </script>
 <script>
-document.querySelectorAll('.film-play').forEach(function(b){b.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';f.title='סרטון התדמית של Legal Mind ונבו';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()})});
+document.querySelectorAll('.film-play').forEach(function(b){b.addEventListener('click',function(){var f=document.createElement('iframe');f.src=(window.lmVid?lmVid(b.getAttribute('data-yt')):(window.lmVid?lmVid(b.getAttribute('data-yt')):'https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1&playsinline=1'));f.title='סרטון התדמית של Legal Mind ונבו';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()})});
 </script>
 </body>
 </html>

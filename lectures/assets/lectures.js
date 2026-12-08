@@ -56,7 +56,7 @@
       b.addEventListener('click', function () {
         opener = b;
         var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-yt') + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        f.src = (window.lmVid?lmVid(b.getAttribute('data-yt')):(window.lmVid?lmVid(b.getAttribute('data-yt')):'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-yt') + '?autoplay=1&rel=0&modestbranding=1&playsinline=1'));
         f.title = 'הרצאה של עו״ד אסף אברמזון בכנס עורכי הדין של פרו נדל״ן';
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';

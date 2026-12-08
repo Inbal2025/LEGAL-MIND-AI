@@ -95,8 +95,7 @@ const CH = [
   {n:4, name:'דוח שבועי, ניהול ואבטחה', sub:'שלבים 6-8', short:'דוח, ניהול ואבטחה', s:1494.39, end:2044.08},
   {n:5, name:'Word, Excel והתקנת התוסף', sub:'שלבים 9-10 וסיכום', short:'Word, Excel והתקנה', s:2045.38, end:1e9}
 ];
-// The film plays from YouTube (unlisted), controlled through the embed's postMessage API (no external script, fits the site CSP).
-const YOUTUBE_ID = 'hsFwUmWaDXI';
+const BUNNY_ID = '1dabb0d1-a888-44ec-9610-6f999a1ef941';
 const $ = s => document.querySelector(s), list = $('#list'), ov = $('#ov'), card = $('#card');
 const fmt = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 let P;   // player adapter: time(), seek(t), play(), pause(), dur()
@@ -157,37 +156,33 @@ $('#bprev').onclick = () => go(P.time() - CH[cur].s > 4 ? cur : cur - 1);
 $('#bnext').onclick = () => go(cur + 1);
 document.addEventListener('keydown', e => { if (e.code === 'PageDown') { e.preventDefault(); go(cur + 1); } if (e.code === 'PageUp') { e.preventDefault(); go(P.time() - CH[cur].s > 4 ? cur : cur - 1); } });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && ov.classList.contains('on')) { e.preventDefault(); const b = $('#bgo') || $('#bback'); b && b.click(); } });
-function startYouTube(){
+// The film plays from Bunny Stream, controlled with the player.js message protocol (no external script, fits the site CSP).
+const BUNNY = 'https://iframe.mediadelivery.net';
+const DUR = 2485.71;
+function startBunny(){
   const f = document.createElement('iframe'); f.id = 'yt'; f.title = 'סוכנים ב-Google Workspace Studio';
   f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-  f.src = 'https://www.youtube-nocookie.com/embed/' + YOUTUBE_ID + '?enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3&origin=' + encodeURIComponent(location.origin);
+  f.src = BUNNY + '/embed/831703/' + BUNNY_ID + '?autoplay=false&preload=true&responsive=true';
   $('#stage').prepend(f);
-  const st = { t: 0, at: 0, d: 0, ps: -1, pz: 0 }; let ready = false, built = false;
-  const post = o => { try { f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: 'yt', channel: 'widget' }, o)), '*'); } catch (e) {} };
-  const cmd = (func, args) => post({ event: 'command', func, args: args || [] });
+  let t = 0, ready = false;
+  const send = (method, value, listener) => { const m = { context: 'player.js', version: '0.0.11', method }; if (value !== undefined) m.value = value; if (listener) m.listener = listener; try { f.contentWindow.postMessage(JSON.stringify(m), BUNNY); } catch (e) {} };
+  P = { time: () => t, seek: x => { t = x; if (paused >= 0 && x < CH[paused].end - 0.5) paused = -1; send('setCurrentTime', x); }, play: () => send('play'), pause: () => send('pause'), dur: () => DUR };
   window.addEventListener('message', e => {
-    if (e.source !== f.contentWindow) return;
-    let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
-    if (!m) return;
-    if ((m.event === 'onReady' || m.event === 'initialDelivery' || m.event === 'infoDelivery') && !ready) { ready = true; setInterval(tick, 150); }
-    const i = m.info;
-    if (i && typeof i === 'object') {
-      if (typeof i.currentTime === 'number') { st.t = i.currentTime; st.at = performance.now(); }
-      if (typeof i.playerState === 'number') { st.ps = i.playerState; if (i.playerState === 1 && ov.classList.contains('on') && performance.now() - st.pz > 1500) hide(); }
-      if (i.duration) { st.d = i.duration; if (!built) { built = true; build(); } }
+    if (e.origin !== BUNNY) return;
+    let m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (_) { return; } }
+    if (!m || m.context !== 'player.js') return;
+    if (m.event === 'ready' && !ready) { ready = true; ['timeupdate', 'play'].forEach(ev => send('addEventListener', ev, ev)); return; }
+    if (m.event === 'timeupdate' && m.value) {
+      t = +m.value.seconds || 0;
+      if (paused >= 0 && t < CH[paused].end - 0.5) paused = -1;
+      if (ov.classList.contains('on') && Math.abs(t - CH[cur].end) > 1.5) hide();
+      tick(); return;
     }
+    if (m.event === 'play' && ov.classList.contains('on')) hide();
   });
-  f.addEventListener('load', () => { let n = 0; const h = setInterval(() => { post({ event: 'listening' }); if (ready || ++n > 40) clearInterval(h); }, 250); });
-  P = {
-    time: () => st.t + (st.ps === 1 ? Math.min(1, (performance.now() - st.at) / 1000) : 0),
-    seek: t => { st.t = t; st.at = performance.now(); if (paused >= 0 && t < CH[paused].end - 0.5) paused = -1; cmd('seekTo', [t, true]); },
-    play: () => { st.at = performance.now(); st.ps = 1; cmd('playVideo'); },
-    pause: () => { st.ps = 2; st.pz = performance.now(); cmd('pauseVideo'); },
-    dur: () => st.d
-  };
   build();
 }
-startYouTube();
+startBunny();
 </script>
 </body>
 </html>
