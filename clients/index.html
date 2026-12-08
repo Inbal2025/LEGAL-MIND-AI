@@ -104,7 +104,21 @@ form .btn{width:100%;min-height:50px}
       if (!pw) { msg.textContent = 'נא להקליד את הסיסמה של המשרד.'; msg.className = 'msg err'; return; }
       go.disabled = true; msg.textContent = ''; msg.className = 'msg';
       if (LM.MOCK) { location.href = LM.link(LM.CFG.home); return; }
-      var pr = await LM.sb.auth.signInWithPassword({ email: email, password: pw });
+      // typing slips are forgiven: spaces inside, Hebrew keyboard layout, wrong capital letters (office passwords are Name@NN)
+      var HE = { '/': 'q', "'": 'w', 'ק': 'e', 'ר': 'r', 'א': 't', 'ט': 'y', 'ו': 'u', 'ן': 'i', 'ם': 'o', 'פ': 'p', 'ש': 'a', 'ד': 's', 'ג': 'd', 'כ': 'f', 'ע': 'g', 'י': 'h', 'ח': 'j', 'ל': 'k', 'ך': 'l', 'ז': 'z', 'ס': 'x', 'ב': 'c', 'ה': 'v', 'נ': 'b', 'מ': 'n', 'צ': 'm' };
+      var raw = document.getElementById('pw').value, heb = /[֐-׿]/.test(raw);
+      var noSp = raw.replace(/\s+/g, '');
+      var lat = heb ? noSp.replace(/[֐-׿\/']/g, function (c) { return HE[c] || c; }) : noSp;
+      var cap = lat.charAt(0).toUpperCase() + lat.slice(1).toLowerCase();
+      var tries = [pw, noSp, lat, cap].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      var pr = null, used = -1;
+      for (var ti = 0; ti < tries.length; ti++) {
+        pr = await LM.sb.auth.signInWithPassword({ email: email, password: tries[ti] });
+        if (!pr.error && pr.data && pr.data.session) { used = ti; break; }
+        if (pr.error && pr.error.status === 429) break;
+      }
+      // every refused or auto-corrected sign-in is recorded (e-mail and typing flags only, never the password) so LEGAL MIND can help
+      if (used !== 0) { try { await LM.sb.rpc('login_attempt_log', { p_email: email, p_info: { ok: used > 0, fixed: used, len: raw.length, heb: heb, space: /\s/.test(raw), at: raw.indexOf('@') > -1, cap1: /^[A-Z]/.test(raw), upper: raw === raw.toUpperCase() && /[A-Z]/.test(raw), digits: (raw.match(/\d/g) || []).length, status: pr && pr.error ? pr.error.status : 200, ua: navigator.userAgent.slice(0, 160) } }); } catch (e) {} }
       go.disabled = false;
       if (pr.error && pr.error.status === 429) { msg.textContent = 'היו יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.'; msg.className = 'msg err'; return; }
       if (pr.error || !pr.data || !pr.data.session) { msg.textContent = 'המייל או הסיסמה לא נכונים. בדקו את הסיסמה של המשרד ונסו שוב.'; msg.className = 'msg err'; return; }
